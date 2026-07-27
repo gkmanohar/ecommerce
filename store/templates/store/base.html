@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}ManoharCart — Shop Everything{% endblock %}</title>
+{% load static %}
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #7A1F2B;
+  --primary-dark: #5C1420;
+  --primary-light: #A8394A;
+  --secondary: #3A0E15;
+  --accent: #D4A054;
+  --accent2: #C9784A;
+  --bg: #FDF6EC;
+  --bg-card: #FFFAF2;
+  --text: #2A0A0F;
+  --text-muted: #7A5A50;
+  --border: #ECD9C8;
+  --success: #10B981;
+  --warning: #B8780A;
+  --danger: #B3261E;
+  --shadow: 0 2px 16px rgba(58,14,21,0.08);
+  --shadow-hover: 0 8px 32px rgba(58,14,21,0.16);
+  --radius: 16px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; }
+body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; }
+
+/* ---- legacy component styles kept so existing page content blocks render unchanged ---- */
+.section { margin-bottom: 48px; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.section-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+.section-title .emoji { font-size: 1.3rem; }
+.see-all { color: var(--primary); font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 4px; padding: 6px 16px; border: 1.5px solid var(--primary); border-radius: 20px; transition: all .2s; }
+.see-all:hover { background: var(--primary); color: #fff; }
+
+.hero { background: linear-gradient(135deg, var(--secondary) 0%, #551620 50%, #7A1F2B 100%); border-radius: 24px; overflow: hidden; position: relative; padding: 60px 48px; margin-bottom: 40px; min-height: 340px; display: flex; align-items: center; }
+.hero::before { content: ''; position: absolute; top: -50%; right: -10%; width: 600px; height: 600px; background: radial-gradient(circle, rgba(168,57,74,0.28) 0%, transparent 70%); border-radius: 50%; }
+.hero::after { content: ''; position: absolute; bottom: -30%; left: 30%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(212,160,84,0.16) 0%, transparent 70%); border-radius: 50%; }
+.hero-content { position: relative; z-index: 1; max-width: 560px; }
+.hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(122,31,43,0.2); color: var(--primary-light); border: 1px solid rgba(122,31,43,0.3); border-radius: 20px; padding: 4px 14px; font-size: 0.8rem; font-weight: 600; margin-bottom: 20px; letter-spacing: 0.5px; text-transform: uppercase; }
+.hero h1 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 3.2rem; color: #fff; line-height: 1.1; margin-bottom: 16px; }
+.hero h1 span { color: var(--accent); }
+.hero p { color: rgba(255,255,255,0.7); font-size: 1.1rem; margin-bottom: 32px; line-height: 1.6; }
+.hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { padding: 12px 28px; border-radius: 12px; font-weight: 600; cursor: pointer; border: none; font-size: 0.95rem; font-family: 'Plus Jakarta Sans', sans-serif; transition: all .2s; display: inline-flex; align-items: center; gap: 8px; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(122,31,43,0.4); }
+.btn-outline { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.3); }
+.btn-outline:hover { border-color: #fff; background: rgba(255,255,255,0.1); }
+.hero-stats { display: flex; gap: 32px; margin-top: 32px; }
+.stat { color: rgba(255,255,255,0.9); }
+.stat strong { display: block; font-family: 'Syne', sans-serif; font-size: 1.5rem; color: var(--accent); }
+.stat span { font-size: 0.8rem; color: rgba(255,255,255,0.6); }
+
+.hero-cluster-card { position: absolute; width: 130px; height: 170px; border-radius: 20px; overflow: hidden; border: 3px solid rgba(255,255,255,.85); box-shadow: 0 1.25rem 2.5rem rgba(0,0,0,.28); transition: transform .4s ease; animation: floaty 4s ease-in-out infinite; }
+.hero-cluster-card img { width: 100%; height: 100%; object-fit: cover; }
+.hero-cluster-card:hover { transform: translateY(-6px) scale(1.03); z-index: 5; }
+.hero-cluster-card-1 { top: 10%; left: 6%; z-index: 3; animation-delay: 0s; }
+.hero-cluster-card-2 { top: 0; left: 34%; width: 150px; height: 190px; z-index: 4; animation-delay: .6s; }
+.hero-cluster-card-3 { top: 22%; right: 8%; z-index: 2; animation-delay: 1.2s; }
+.hero-cluster-card-4 { bottom: 0; left: 20%; width: 110px; height: 140px; z-index: 1; animation-delay: 1.8s; }
+@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (max-width: 900px) { .hero-cluster { display: none; } }
+
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+.cat-card { background: var(--bg-card); border-radius: var(--radius); padding: 20px 12px; text-align: center; cursor: pointer; transition: all .25s; border: 1.5px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cat-card:hover { border-color: var(--primary); transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+.cat-icon { font-size: 2rem; }
+.cat-name { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.product-card { background: var(--bg-card); border-radius: var(--radius); border: 1.5px solid var(--border); overflow: hidden; transition: all .25s; cursor: pointer; position: relative; }
+.product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); border-color: #ddd; }
+.product-card:hover .product-overlay { opacity: 1; }
+.product-img-wrap { position: relative; padding-top: 75%; overflow: hidden; background: #f5f5f5; }
+.product-img-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.product-card:hover .product-img-wrap img { transform: scale(1.05); }
+.product-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.1); opacity: 0; transition: opacity .25s; display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
+.quick-add { background: var(--secondary); color: #fff; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.9rem; width: 100%; transition: background .2s; }
+.quick-add:hover { background: var(--primary); }
+.discount-badge { position: absolute; top: 10px; left: 10px; background: var(--danger); color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+.wishlist-btn-card { position: absolute; top: 10px; right: 10px; background: #fff; border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all .2s; }
+.wishlist-btn-card:hover { transform: scale(1.1); color: var(--danger); }
+.product-body { padding: 14px; }
+.product-brand { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+.product-name { font-weight: 600; font-size: 0.9rem; margin: 4px 0 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+.product-rating { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.stars { color: var(--accent); font-size: 0.75rem; }
+.rating-text { font-size: 0.75rem; color: var(--text-muted); }
+.product-price { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.price { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--text); }
+.original-price { font-size: 0.85rem; color: var(--text-muted); text-decoration: line-through; }
+.delivery-tag { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; color: var(--success); font-weight: 600; margin-top: 6px; }
+
+.banner-strip { background: linear-gradient(90deg, var(--primary) 0%, #A8394A 100%); border-radius: var(--radius); padding: 20px 32px; margin-bottom: 40px; display: flex; align-items: center; justify-content: space-between; }
+.banner-strip h3 { font-family: 'Syne', sans-serif; font-size: 1.3rem; color: #fff; font-weight: 700; }
+.banner-strip p { color: rgba(255,255,255,0.85); font-size: 0.9rem; }
+
+.trust-bar { display: flex; gap: 0; border: 1.5px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 40px; background: var(--bg-card); }
+.trust-item { flex: 1; padding: 20px; display: flex; align-items: center; gap: 14px; border-right: 1.5px solid var(--border); }
+.trust-item:last-child { border-right: none; }
+.trust-icon { font-size: 1.8rem; }
+.trust-text strong { display: block; font-weight: 700; font-size: 0.9rem; }
+.trust-text span { font-size: 0.8rem; color: var(--text-muted); }
+
+.badge-new { background: var(--accent2); color: #fff; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+.text-center { text-align: center; }
+.mt-2 { margin-top: 8px; }
+.empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+.empty-state i, .empty-state iconify-icon { font-size: 4rem; margin-bottom: 16px; opacity: 0.3; }
+.empty-state h3 { font-family: 'Syne', sans-serif; font-size: 1.4rem; color: var(--text); margin-bottom: 8px; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+
+/* toast, restyled to match premium palette */
+.toast { position: fixed; bottom: 24px; right: 24px; z-index: 9999; background: var(--secondary); color: #fff; padding: 14px 20px; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); display: flex; align-items: center; gap: 10px; font-weight: 500; transform: translateY(8rem); transition: transform .3s; min-width: 280px; border-left: 4px solid var(--accent); }
+.toast.show { transform: translateY(0); }
+.toast .toast-icon { color: var(--accent); font-size: 1.2rem; }
+
+{% block extra_css %}{% endblock %}
+</style>
+</head>
+<body class="min-h-screen overflow-x-hidden bg-[#3a0e15] text-[#2a0a0f] antialiased selection:bg-[#6d1b26] selection:text-[#fbf3e7]">
+
+  <!-- ambient background wash, matches home.html -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 opacity-70" style="background-image: radial-gradient(circle at 20% 18%, rgba(212,160,84,.22), transparent 24%), radial-gradient(circle at 82% 12%, rgba(234,190,175,.18), transparent 28%), radial-gradient(circle at 60% 78%, rgba(255,183,154,.14), transparent 26%), linear-gradient(135deg, #3a0e15 0%, #551620 52%, #200609 100%);"></div>
+
+  <!-- motion curtain intro -->
+  <div id="motionCurtain" aria-hidden="true" class="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-[#260609] text-[#fbf3e7]">
+    <div class="relative w-[min(88vw,46rem)] overflow-hidden rounded-[2rem] border border-white/10 bg-white/[.03] p-5 sm:p-7" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.12), 0 2rem 6rem rgba(0,0,0,.34);">
+      <div class="absolute inset-0 opacity-25" style="background-image: linear-gradient(135deg, rgba(255,255,255,.14) 0.0625rem, transparent 0.0625rem); background-size: 1.25rem 1.25rem;"></div>
+      <div class="relative flex items-center justify-between gap-4">
+        <p class="text-xs font-semibold uppercase tracking-[0.22rem] text-[#f0ded0]/75">Order loading</p>
+      </div>
+      <div class="relative mt-16 sm:mt-20">
+        <p class="text-xs font-semibold uppercase tracking-[0.28rem] text-[#f0ded0]/65">ManoharCart</p>
+        <h2 class="mt-3 text-4xl font-semibold leading-[.92] tracking-tight text-[#fdf6ec] sm:text-6xl lg:text-7xl" style="font-family:'Syne',sans-serif;">Your cart, on its way.</h2>
+      </div>
+      <div class="relative mt-10 h-1 overflow-hidden rounded-full bg-white/10">
+        <div id="motionProgress" class="h-full w-full origin-left scale-x-0 rounded-full bg-[#d4a054]"></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="relative z-10 mx-auto w-full max-w-[94rem] px-3 py-3 sm:px-5 sm:py-5 lg:px-8">
+    <section class="relative overflow-hidden rounded-[2rem] border border-white/15 bg-[#fdf6ec]" style="box-shadow: 0 1.5rem 5rem rgba(0,0,0,.34), inset 0 0.0625rem 0 rgba(255,255,255,.82);">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-[.16]" style="background-image: linear-gradient(135deg, rgba(122, 31, 43, 0.20) 0.0625rem, transparent 0.0625rem); background-size: 1.5rem 1.5rem;"></div>
+
+      <header class="relative z-10 border-b border-[#7a1f2b]/10">
+        <nav class="flex flex-wrap items-center gap-3 px-5 py-4 sm:px-8 lg:px-10">
+          <a href="/" class="inline-flex items-center gap-2 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-sm font-semibold text-[#2a0a0f] backdrop-blur" aria-label="ManoharCart home" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.92), 0 .75rem 1.75rem rgba(122,31,43,.08);">
+            <span class="grid h-7 w-7 place-items-center rounded-full bg-[#7a1f2b] text-[#f0ded0]" style="background-image: linear-gradient(180deg,#93283a,#4a1420); box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.28), inset 0 -0.125rem .25rem rgba(0,0,0,.22);">
+              <iconify-icon icon="solar:cart-3-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+            </span>
+            MANOHARCART
+          </a>
+
+          <form class="order-3 flex w-full items-center overflow-hidden rounded-full border border-[#7a1f2b]/10 bg-white/80 backdrop-blur sm:order-none sm:ml-2 sm:max-w-md sm:flex-1" action="/products/" method="get" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.92);">
+            <input type="text" name="q" placeholder="Search for products, brands and more..." value="{{ request.GET.q }}" class="w-full bg-transparent px-4 py-2 text-sm text-[#2a0a0f] outline-none placeholder:text-[#3a1116]/40">
+            <button type="submit" class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#7a1f2b] text-white mr-1">
+              <iconify-icon icon="solar:magnifer-linear" class="text-base"></iconify-icon>
+            </button>
+          </form>
+
+          <div class="ml-auto flex items-center gap-2">
+            {% if request.user.is_authenticated %}
+              {% if request.user.is_superuser %}
+              <a href="/product-admin/" class="hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-white transition" style="background-image:linear-gradient(135deg,#6C3FC7,#9B59B6);" title="Product admin">
+                <iconify-icon icon="solar:widget-linear" class="text-base"></iconify-icon> Admin
+              </a>
+              {% endif %}
+              <a href="/wishlist/" class="inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Wishlist">
+                <iconify-icon icon="solar:heart-linear" class="text-base"></iconify-icon>
+              </a>
+              <a href="/orders/" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Orders">
+                <iconify-icon icon="solar:box-linear" class="text-base"></iconify-icon>
+              </a>
+              <a href="/profile/" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="{{ request.user.username }}">
+                <iconify-icon icon="solar:user-linear" class="text-base"></iconify-icon> {{ request.user.username|truncatechars:10 }}
+              </a>
+              <a href="/cart/" class="relative inline-flex items-center gap-2 rounded-full bg-[#4a1420] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#6d1b26]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.16), inset 0 -0.125rem .375rem rgba(0,0,0,.28), 0 .75rem 1.5rem rgba(74,20,32,.18);">
+                <iconify-icon icon="solar:cart-3-linear" class="text-base"></iconify-icon>
+                Cart
+                <span class="cart-badge absolute -top-1.5 -right-1.5 grid h-4 w-4 place-items-center rounded-full bg-[#d4a054] text-[10px] font-bold text-[#2a0a0f] {% if not cart_count %}hidden{% endif %}">{{ cart_count }}</span>
+              </a>
+              <a href="/logout/" class="inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Logout">
+                <iconify-icon icon="solar:logout-2-linear" class="text-base"></iconify-icon>
+              </a>
+            {% else %}
+              <a href="/login/" class="inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white">Login</a>
+              <a href="/cart/" class="relative inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Cart">
+                <iconify-icon icon="solar:cart-3-linear" class="text-base"></iconify-icon>
+                <span class="cart-badge absolute -top-1.5 -right-1.5 grid h-4 w-4 place-items-center rounded-full bg-[#d4a054] text-[10px] font-bold text-[#2a0a0f] {% if not cart_count %}hidden{% endif %}">{{ cart_count }}</span>
+              </a>
+              <a href="/register/" class="inline-flex items-center gap-2 rounded-full bg-[#4a1420] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#6d1b26]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.16), inset 0 -0.125rem .375rem rgba(0,0,0,.28), 0 .75rem 1.5rem rgba(74,20,32,.18);">
+                Register
+                <iconify-icon icon="solar:arrow-right-up-linear" class="text-base"></iconify-icon>
+              </a>
+            {% endif %}
+          </div>
+        </nav>
+
+        <!-- category chips -->
+        <div class="scrollbar-none flex gap-2 overflow-x-auto px-5 pb-3 sm:px-8 lg:px-10">
+          <a href="/products/" class="whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition {% if not request.GET.category %}bg-[#7a1f2b] text-white{% else %}bg-white/60 text-[#3a1116]/70 hover:bg-white{% endif %}">🏠 All</a>
+          {% for cat in categories %}
+          <a href="/products/?category={{ cat.slug }}" class="whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition {% if request.GET.category == cat.slug %}bg-[#7a1f2b] text-white{% else %}bg-white/60 text-[#3a1116]/70 hover:bg-white{% endif %}">
+            {{ cat.icon }} {{ cat.name }}
+          </a>
+          {% endfor %}
+        </div>
+
+        {% if messages %}
+        <div class="relative z-10 px-5 pb-4 sm:px-8 lg:px-10">
+          {% for message in messages %}
+          <div class="mb-3 rounded-2xl border px-4 py-3 text-xs font-semibold {% if message.tags == 'error' %}border-red-200 bg-red-50 text-red-700{% else %}border-[#7a1f2b]/15 bg-white/70 text-[#2a0a0f]{% endif %}">
+            {{ message }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </header>
+
+      <div class="relative z-10 mx-auto max-w-[1400px] px-5 py-8 sm:px-8 lg:px-10" style="min-height:60vh;">
+        {% block content %}{% endblock %}
+      </div>
+
+      <footer class="relative z-10 border-t border-[#7a1f2b]/10 bg-[#3a0e15] px-5 py-12 text-[#f0ded0]/70 sm:px-8 lg:px-10">
+        <div class="mx-auto max-w-[1400px]">
+          <div class="mb-3 flex items-center gap-2 text-lg font-extrabold text-white" style="font-family:'Syne',sans-serif;">
+            <iconify-icon icon="solar:cart-3-linear" class="text-[#d4a054]"></iconify-icon> ManoharCart
+          </div>
+          <div class="grid grid-cols-2 gap-8 border-t border-white/10 py-10 sm:grid-cols-4">
+            <div>
+              <h4 class="mb-3 text-sm font-bold text-white" style="font-family:'Syne',sans-serif;">About Us</h4>
+              <ul class="space-y-2 text-sm">
+                <li><a class="transition hover:text-white" href="#">Our Story</a></li>
+                <li><a class="transition hover:text-white" href="#">Careers</a></li>
+                <li><a class="transition hover:text-white" href="#">Press</a></li>
+                <li><a class="transition hover:text-white" href="#">Blog</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="mb-3 text-sm font-bold text-white" style="font-family:'Syne',sans-serif;">Customer Service</h4>
+              <ul class="space-y-2 text-sm">
+                <li><a class="transition hover:text-white" href="#">Help Center</a></li>
+                <li><a class="transition hover:text-white" href="#">Track Order</a></li>
+                <li><a class="transition hover:text-white" href="#">Returns</a></li>
+                <li><a class="transition hover:text-white" href="#">Contact Us</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="mb-3 text-sm font-bold text-white" style="font-family:'Syne',sans-serif;">Shop By</h4>
+              <ul class="space-y-2 text-sm">
+                <li><a class="transition hover:text-white" href="/products/?sort=popular">Best Sellers</a></li>
+                <li><a class="transition hover:text-white" href="/products/?sort=newest">New Arrivals</a></li>
+                <li><a class="transition hover:text-white" href="/products/">Deals</a></li>
+                <li><a class="transition hover:text-white" href="/products/?sort=price_asc">Budget Picks</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="mb-3 text-sm font-bold text-white" style="font-family:'Syne',sans-serif;">Connect</h4>
+              <ul class="space-y-2 text-sm">
+                <li><a class="transition hover:text-white" href="#">Instagram</a></li>
+                <li><a class="transition hover:text-white" href="#">Twitter</a></li>
+                <li><a class="transition hover:text-white" href="#">Facebook</a></li>
+                <li><a class="transition hover:text-white" href="#">YouTube</a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="border-t border-white/10 pt-6 text-center text-xs">
+            © 2025 ManoharCart. All rights reserved. Built with Django.
+          </div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">
+    <span class="toast-icon"><iconify-icon icon="solar:check-circle-linear"></iconify-icon></span>
+    <span id="toast-msg">Item added to cart!</span>
+  </div>
+
+<script>
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function addToCart(productId, btn) {
+  fetch('/cart/add/' + productId + '/', {
+    method: 'GET',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      showToast(data.message);
+      const badges = document.querySelectorAll('.cart-badge');
+      badges.forEach(b => { b.textContent = data.cart_count; b.classList.remove('hidden'); });
+    }
+  });
+}
+
+function toggleWishlist(productId, btn) {
+  if (!{{ request.user.is_authenticated|yesno:"true,false" }}) {
+    window.location.href = '/login/';
+    return;
+  }
+  fetch('/wishlist/toggle/' + productId + '/', {
+    method: 'GET',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.in_wishlist) {
+      btn.style.color = '#EF4444';
+      showToast('Added to wishlist!');
+    } else {
+      btn.style.color = '';
+      showToast('Removed from wishlist');
+    }
+  });
+}
+</script>
+<script>
+(function () {
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var curtain = document.getElementById('motionCurtain');
+  var bar = document.getElementById('motionProgress');
+  if (!curtain) return;
+  if (reduceMotion || typeof gsap === 'undefined') { curtain.style.display = 'none'; return; }
+  gsap.to(bar, { scaleX: 1, duration: 1.1, ease: 'power2.out' });
+  gsap.to(curtain, { yPercent: -100, duration: 0.9, delay: 1.0, ease: 'power3.inOut', onComplete: function () { curtain.style.display = 'none'; } });
+
+  gsap.from('header nav > *', { y: -12, opacity: 0, duration: 0.6, stagger: 0.06, delay: 0.9, ease: 'power2.out' });
+})();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

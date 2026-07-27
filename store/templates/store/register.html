@@ -1,0 +1,42 @@
+{% extends 'store/base.html' %}
+{% block title %}Register — manoharCart{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-[440px] py-10">
+  <div class="rounded-2xl border border-[#ECD9C8] bg-[#FFFAF2] p-10">
+    <div class="mb-8 text-center">
+      <div class="mb-2 text-4xl">🚀</div>
+      <h1 class="text-2xl font-extrabold text-[#2a0a0f]" style="font-family:'Syne',sans-serif;">Create Account</h1>
+      <p class="mt-1 text-sm text-[#7A5A50]">Join millions of manoharCart shoppers</p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-4">
+        <label class="mb-1.5 block text-sm font-semibold">Username</label>
+        <input type="text" name="username" required placeholder="Choose a username"
+          class="w-full rounded-lg border border-[#ECD9C8] px-4 py-3 text-sm outline-none transition focus:border-[#7A1F2B]">
+      </div>
+      <div class="mb-4">
+        <label class="mb-1.5 block text-sm font-semibold">Email</label>
+        <input type="email" name="email" placeholder="your@email.com"
+          class="w-full rounded-lg border border-[#ECD9C8] px-4 py-3 text-sm outline-none transition focus:border-[#7A1F2B]">
+      </div>
+      <div class="mb-4">
+        <label class="mb-1.5 block text-sm font-semibold">Password</label>
+        <input type="password" name="password" required placeholder="Create a password"
+          class="w-full rounded-lg border border-[#ECD9C8] px-4 py-3 text-sm outline-none transition focus:border-[#7A1F2B]">
+      </div>
+      <div class="mb-6">
+        <label class="mb-1.5 block text-sm font-semibold">Confirm Password</label>
+        <input type="password" name="password2" required placeholder="Repeat password"
+          class="w-full rounded-lg border border-[#ECD9C8] px-4 py-3 text-sm outline-none transition focus:border-[#7A1F2B]">
+      </div>
+      <button type="submit" class="w-full rounded-xl bg-[#7A1F2B] py-3.5 text-sm font-bold text-white transition hover:bg-[#5C1420]">
+        Create Account →
+      </button>
+    </form>
+    <p class="mt-5 text-center text-sm text-[#7A5A50]">
+      Already have an account? <a href="/login/" class="font-semibold text-[#7A1F2B]">Login</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

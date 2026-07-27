@@ -1,0 +1,41 @@
+{% extends 'store/base.html' %}
+{% block title %}Profile — manoharCart{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-[700px]">
+  <h1 class="mb-6 flex items-center gap-2 text-3xl font-extrabold text-[#2a0a0f]" style="font-family:'Syne',sans-serif;">
+    <iconify-icon icon="solar:user-bold" class="text-[#7a1f2b]"></iconify-icon> My Profile
+  </h1>
+  <div class="mb-5 flex items-center gap-6 rounded-2xl border border-[#ECD9C8] bg-[#FFFAF2] p-8">
+    <div class="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full bg-[#7A1F2B] text-3xl font-extrabold text-white" style="font-family:'Syne',sans-serif;">
+      {{ request.user.username|first|upper }}
+    </div>
+    <div>
+      <div class="text-xl font-bold text-[#2a0a0f]" style="font-family:'Syne',sans-serif;">{{ request.user.username }}</div>
+      <div class="text-[#7A5A50]">{{ request.user.email }}</div>
+      <div class="mt-1 text-sm text-[#7A5A50]">Member since {{ request.user.date_joined|date:"M Y" }}</div>
+    </div>
+  </div>
+  <div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <a href="/orders/" class="block rounded-2xl border border-[#ECD9C8] bg-[#FFFAF2] p-6 text-center transition hover:-translate-y-0.5 hover:shadow-lg">
+      <div class="mb-2 text-3xl">📦</div>
+      <div class="text-2xl font-bold text-[#2a0a0f]" style="font-family:'Syne',sans-serif;">{{ orders_count }}</div>
+      <div class="text-sm text-[#7A5A50]">Total Orders</div>
+    </a>
+    <a href="/wishlist/" class="block rounded-2xl border border-[#ECD9C8] bg-[#FFFAF2] p-6 text-center transition hover:-translate-y-0.5 hover:shadow-lg">
+      <div class="mb-2 text-3xl">❤️</div>
+      <div class="text-2xl font-bold text-[#2a0a0f]" style="font-family:'Syne',sans-serif;">{{ wishlist_count }}</div>
+      <div class="text-sm text-[#7A5A50]">Wishlisted</div>
+    </a>
+    <a href="/cart/" class="block rounded-2xl border border-[#ECD9C8] bg-[#FFFAF2] p-6 text-center transition hover:-translate-y-0.5 hover:shadow-lg">
+      <div class="mb-2 text-3xl">🛒</div>
+      <div class="text-2xl font-bold text-[#2a0a0f]" style="font-family:'Syne',sans-serif;">{{ cart_count }}</div>
+      <div class="text-sm text-[#7A5A50]">In Cart</div>
+    </a>
+  </div>
+  <div class="flex flex-wrap gap-3">
+    <a href="/orders/" class="btn btn-primary"><iconify-icon icon="solar:box-linear"></iconify-icon> My Orders</a>
+    <a href="/products/" class="btn border border-[#ECD9C8] bg-[#FFFAF2] text-[#2a0a0f]"><iconify-icon icon="solar:bag-4-linear"></iconify-icon> Continue Shopping</a>
+    <a href="/logout/" class="btn border border-[#B3261E] bg-transparent text-[#B3261E]"><iconify-icon icon="solar:logout-2-linear"></iconify-icon> Logout</a>
+  </div>
+</div>
+{% endblock %}

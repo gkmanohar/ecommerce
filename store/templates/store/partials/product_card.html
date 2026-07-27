@@ -1,0 +1,35 @@
+<div class="product-card">
+  <a href="/product/{{ product.slug }}/">
+    <div class="product-img-wrap">
+      <img src="{{ product.get_image }}" alt="{{ product.name }}" loading="lazy">
+      {% if product.discount_percent %}
+        <div class="discount-badge">-{{ product.discount_percent }}%</div>
+      {% endif %}
+      <div class="product-overlay">
+        <button class="quick-add" onclick="event.preventDefault(); addToCart({{ product.id }}, this)">
+          <iconify-icon icon="solar:cart-plus-linear"></iconify-icon> Add to Cart
+        </button>
+      </div>
+    </div>
+  </a>
+  <button class="wishlist-btn-card" onclick="toggleWishlist({{ product.id }}, this)" title="Wishlist">
+    <iconify-icon icon="solar:heart-linear"></iconify-icon>
+  </button>
+  <div class="product-body">
+    {% if product.brand %}<div class="product-brand">{{ product.brand }}</div>{% endif %}
+    <a href="/product/{{ product.slug }}/"><div class="product-name">{{ product.name }}</div></a>
+    <div class="product-rating">
+      <div class="stars">
+        {% with r=product.rating|floatformat:0 %}
+          {% for i in "12345" %}★{% endfor %}
+        {% endwith %}
+      </div>
+      <span class="rating-text">{{ product.rating }} ({{ product.review_count }})</span>
+    </div>
+    <div class="product-price">
+      <span class="price">₹{{ product.price }}</span>
+      {% if product.original_price %}<span class="original-price">₹{{ product.original_price }}</span>{% endif %}
+    </div>
+    <div class="delivery-tag"><iconify-icon icon="solar:bolt-linear"></iconify-icon> {{ product.delivery_time }}</div>
+  </div>
+</div>

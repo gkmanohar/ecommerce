@@ -1,0 +1,71 @@
+{% extends 'store/base.html' %}
+{% block title %}{% if selected_category %}{{ selected_category.name }}{% elif query %}Search: {{ query }}{% else %}All Products{% endif %} — ManoharCart{% endblock %}
+{% block content %}
+<div class="flex flex-col gap-6 lg:flex-row">
+  <!-- SIDEBAR -->
+  <div class="sticky top-[92px] h-fit w-full shrink-0 rounded-2xl border border-[#ECD9C8] bg-[#FFFAF2] p-6 lg:w-[260px]">
+    <h3 class="mb-4 text-lg font-bold text-[#2a0a0f]" style="font-family:'Syne',sans-serif;">🔧 Filters</h3>
+    <div class="mb-6">
+      <h4 class="mb-3 text-xs font-bold uppercase tracking-wide text-[#7A5A50]">Categories</h4>
+      <a href="/products/{% if query %}?q={{ query }}{% endif %}" class="mb-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition {% if not selected_category %}bg-[#7A1F2B]/10 font-semibold text-[#7A1F2B]{% else %}text-[#2a0a0f] hover:bg-[#7A1F2B]/10 hover:text-[#7A1F2B]{% endif %}">🏠 All Categories</a>
+      {% for cat in categories %}
+        <a href="/products/?category={{ cat.slug }}{% if query %}&q={{ query }}{% endif %}" class="mb-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition {% if selected_category.slug == cat.slug %}bg-[#7A1F2B]/10 font-semibold text-[#7A1F2B]{% else %}text-[#2a0a0f] hover:bg-[#7A1F2B]/10 hover:text-[#7A1F2B]{% endif %}">
+          {{ cat.icon }} {{ cat.name }}
+        </a>
+      {% endfor %}
+    </div>
+    <div>
+      <h4 class="mb-3 text-xs font-bold uppercase tracking-wide text-[#7A5A50]">Price Range</h4>
+      <form method="get" action="/products/">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+        <div class="flex items-center gap-2">
+          <input type="number" name="min_price" placeholder="Min ₹" value="{{ request.GET.min_price }}" class="w-full rounded-lg border border-[#ECD9C8] px-3 py-2 text-sm outline-none transition focus:border-[#7A1F2B]">
+          <span class="text-[#7A5A50]">—</span>
+          <input type="number" name="max_price" placeholder="Max ₹" value="{{ request.GET.max_price }}" class="w-full rounded-lg border border-[#ECD9C8] px-3 py-2 text-sm outline-none transition focus:border-[#7A1F2B]">
+        </div>
+        <button class="mt-2.5 w-full rounded-lg bg-[#7A1F2B] py-2.5 text-sm font-semibold text-white transition hover:bg-[#5C1420]" type="submit">Apply Filter</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="flex-1">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ECD9C8] bg-[#FFFAF2] px-5 py-3.5">
+      <div class="text-sm font-semibold">
+        <span class="text-[#7A1F2B]">{{ products|length }}</span> products
+        {% if selected_category %}in <strong>{{ selected_category.name }}</strong>{% endif %}
+        {% if query %}for "<strong>{{ query }}</strong>"{% endif %}
+      </div>
+      <form method="get" class="flex items-center gap-2.5">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+        <label class="text-sm text-[#7A5A50]">Sort:</label>
+        <select name="sort" class="cursor-pointer rounded-lg border border-[#ECD9C8] bg-white px-3 py-2 text-sm outline-none transition focus:border-[#7A1F2B]" onchange="this.form.submit()">
+          <option value="default" {% if sort == 'default' %}selected{% endif %}>Relevance</option>
+          <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most Popular</option>
+          <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+          <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+          <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+        </select>
+      </form>
+    </div>
+
+    {% if products %}
+    <div class="products-grid">
+      {% for product in products %}
+        {% include 'store/partials/product_card.html' %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <iconify-icon icon="solar:magnifer-linear"></iconify-icon>
+      <h3>No products found</h3>
+      <p>Try a different search or browse our categories.</p>
+      <a href="/products/" class="btn btn-primary" style="margin-top:16px;display:inline-flex">Browse All</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

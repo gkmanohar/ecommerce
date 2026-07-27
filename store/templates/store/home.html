@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ManoharCart — Everyday Shopping, Elevated</title>
+<meta name="description" content="ManoharCart is a curated online marketplace for electronics, fashion, and home essentials — fast delivery, trusted sellers, unbeatable deals.">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Draggable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+</head>
+<body class="min-h-screen overflow-x-hidden bg-[#3a0e15] text-[#2a0a0f] antialiased [font-family:'Plus_Jakarta_Sans',system-ui,sans-serif] selection:bg-[#6d1b26] selection:text-[#fbf3e7]">
+
+  <div id="webglFallback" aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 opacity-70" style="background-image: radial-gradient(circle at 20% 18%, rgba(212,160,84,.22), transparent 24%), radial-gradient(circle at 82% 12%, rgba(234,190,175,.18), transparent 28%), radial-gradient(circle at 60% 78%, rgba(255,183,154,.14), transparent 26%), linear-gradient(135deg, #3a0e15 0%, #551620 52%, #200609 100%);"></div>
+  <canvas id="auraCanvas" aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-70" width="2144" height="1632"></canvas>
+
+  <div id="motionCurtain" aria-hidden="true" class="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-[#260609] text-[#fbf3e7]">
+    <div class="relative w-[min(88vw,46rem)] overflow-hidden rounded-[2rem] border border-white/10 bg-white/[.03] p-5 sm:p-7" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.12), 0 2rem 6rem rgba(0,0,0,.34);">
+      <div class="absolute inset-0 opacity-25" style="background-image: linear-gradient(135deg, rgba(255,255,255,.14) 0.0625rem, transparent 0.0625rem); background-size: 1.25rem 1.25rem;"></div>
+      <div class="relative flex items-center justify-between gap-4">
+        <p class="curtain-word text-xs font-semibold uppercase tracking-[0.22rem] text-[#f0ded0]/75">Order loading</p>
+        <p id="motionTime" class="text-xs font-semibold tabular-nums text-[#f0ded0]/75">0008</p>
+      </div>
+      <div class="relative mt-16 sm:mt-20">
+        <p class="curtain-word text-xs font-semibold uppercase tracking-[0.28rem] text-[#f0ded0]/65">ManoharCart</p>
+        <h2 class="curtain-title mt-3 text-4xl font-semibold leading-[.92] tracking-tight text-[#fdf6ec] sm:text-6xl lg:text-7xl">Your cart, on its way.</h2>
+      </div>
+      <div class="relative mt-10 h-1 overflow-hidden rounded-full bg-white/10">
+        <div id="motionProgress" class="h-full w-full origin-left scale-x-0 rounded-full bg-[#d4a054]"></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="relative z-10 mx-auto w-full max-w-[94rem] px-3 py-3 sm:px-5 sm:py-5 lg:px-8">
+    <section id="pageShell" class="relative overflow-hidden rounded-[2rem] border border-white/15 bg-[#fdf6ec]" style="box-shadow: 0 1.5rem 5rem rgba(0,0,0,.34), inset 0 0.0625rem 0 rgba(255,255,255,.82);">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-[.16]" style="background-image: linear-gradient(135deg, rgba(122, 31, 43, 0.20) 0.0625rem, transparent 0.0625rem); background-size: 1.5rem 1.5rem;"></div>
+
+      <header class="relative z-10 border-b border-[#7a1f2b]/10">
+        <nav data-motion="nav" class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8 lg:px-10">
+          <a href="{% url 'home' %}" class="inline-flex items-center gap-2 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-sm font-semibold text-[#2a0a0f] backdrop-blur" aria-label="ManoharCart home" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.92), 0 .75rem 1.75rem rgba(122,31,43,.08);">
+            <span class="grid h-7 w-7 place-items-center rounded-full bg-[#7a1f2b] text-[#f0ded0]" style="background-image: linear-gradient(180deg,#93283a,#4a1420); box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.28), inset 0 -0.125rem .25rem rgba(0,0,0,.22);">
+              <iconify-icon icon="solar:cart-3-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+            </span>
+            MANOHARCART
+          </a>
+
+          <div class="hidden items-center gap-7 text-xs font-semibold text-[#3a1116]/60 md:flex">
+            <a class="transition hover:text-[#2a0a0f]" href="{% url 'product_list' %}">Shop</a>
+            <a class="transition hover:text-[#2a0a0f]" href="#reviews">Reviews</a>
+            <a class="transition hover:text-[#2a0a0f]" href="#story">Our Story</a>
+            <a class="transition hover:text-[#2a0a0f]" href="{% url 'product_list' %}?sort=popular">Deals</a>
+          </div>
+
+          <div class="flex items-center gap-2">
+            {% if request.user.is_authenticated %}
+              {% if request.user.is_superuser %}
+              <a href="{% url 'admin_products' %}" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Product admin">
+                <iconify-icon icon="solar:widget-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+              </a>
+              {% endif %}
+              <a href="{% url 'wishlist' %}" class="inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Wishlist">
+                <iconify-icon icon="solar:heart-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+              </a>
+              <a href="{% url 'orders' %}" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Orders">
+                <iconify-icon icon="solar:box-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+              </a>
+              <a href="{% url 'profile' %}" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="{{ request.user.username }}">
+                <iconify-icon icon="solar:user-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+              </a>
+              <a href="{% url 'cart' %}" class="relative inline-flex items-center gap-2 rounded-full bg-[#4a1420] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#6d1b26]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.16), inset 0 -0.125rem .375rem rgba(0,0,0,.28), 0 .75rem 1.5rem rgba(74,20,32,.18);">
+                <iconify-icon icon="solar:cart-3-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                Cart
+                <span data-mc-cart-badge class="absolute -top-1.5 -right-1.5 grid h-4 w-4 place-items-center rounded-full bg-[#d4a054] text-[10px] font-bold text-[#2a0a0f] {% if not cart_count %}hidden{% endif %}">{{ cart_count }}</span>
+              </a>
+              <a href="{% url 'logout' %}" class="inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Logout">
+                <iconify-icon icon="solar:logout-2-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+              </a>
+            {% else %}
+              <a href="{% url 'login' %}" class="inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white">
+                Login
+              </a>
+              <a href="{% url 'cart' %}" class="relative inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Cart">
+                <iconify-icon icon="solar:cart-3-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                <span data-mc-cart-badge class="absolute -top-1.5 -right-1.5 grid h-4 w-4 place-items-center rounded-full bg-[#d4a054] text-[10px] font-bold text-[#2a0a0f] {% if not cart_count %}hidden{% endif %}">{{ cart_count }}</span>
+              </a>
+              <a href="{% url 'register' %}" class="inline-flex items-center gap-2 rounded-full bg-[#4a1420] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#6d1b26]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.16), inset 0 -0.125rem .375rem rgba(0,0,0,.28), 0 .75rem 1.5rem rgba(74,20,32,.18);">
+                Start shopping
+                <iconify-icon icon="solar:arrow-right-up-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+              </a>
+            {% endif %}
+          </div>
+        </nav>
+
+        {% if messages %}
+        <div class="relative z-10 px-5 sm:px-8 lg:px-10">
+          {% for message in messages %}
+          <div class="mb-3 rounded-2xl border px-4 py-3 text-xs font-semibold {% if message.tags == 'error' %}border-red-200 bg-red-50 text-red-700{% else %}border-[#7a1f2b]/15 bg-white/70 text-[#2a0a0f]{% endif %}">
+            {{ message }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="text-[#2a0a0f] overflow-hidden w-full h-screen min-h-[700px] font-sans antialiased selection:bg-[#7a1f2b]/20 relative" style="background-color: #fdf3e6; background-image: radial-gradient(circle at 15% 8%, rgba(255,235,208,.95), transparent 31%), radial-gradient(circle at 82% 18%, rgba(255,200,150,.4), transparent 24%), linear-gradient(180deg,#fdf3e6 0%,#fffdf7 74%)">
+
+          <canvas id="webgl-canvas" class="absolute inset-0 z-0 pointer-events-none w-full h-full" width="2012" height="1632"></canvas>
+
+          <div class="frame-container absolute inset-4 md:inset-8 pointer-events-none z-40 border border-[#7a1f2b]/10 flex flex-col justify-between">
+            <div class="absolute top-0 bottom-0 left-[15%] border-l border-[#7a1f2b]/10 w-px hidden md:block"></div>
+            <div class="absolute top-0 bottom-0 right-[15%] border-r border-[#7a1f2b]/10 w-px hidden md:block"></div>
+            <div class="absolute top-1/2 left-0 right-0 border-t border-[#7a1f2b]/10 h-px -translate-y-1/2 opacity-30"></div>
+            <div class="absolute top-0 left-0 w-3 h-3 border-t border-l border-[#7a1f2b]/30 -translate-x-px -translate-y-px"></div>
+            <div class="absolute top-0 right-0 w-3 h-3 border-t border-r border-[#7a1f2b]/30 translate-x-px -translate-y-px"></div>
+            <div class="absolute bottom-0 left-0 w-3 h-3 border-b border-l border-[#7a1f2b]/30 -translate-x-px translate-y-px"></div>
+            <div class="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-[#7a1f2b]/30 translate-x-px translate-y-px"></div>
+
+            <header class="p-5 md:p-6 flex justify-between items-center relative z-20">
+              <div class="text-xs font-light tracking-widest uppercase text-[#7a1f2b]/60 flex items-center gap-3">
+                <div class="w-1.5 h-1.5 rounded-full bg-[#7a1f2b]/40 animate-pulse"></div>
+                SALE_26.ManoharCart
+              </div>
+              <nav class="flex gap-6 text-xs font-light text-[#7a1f2b]/60 pointer-events-auto">
+                <a href="{% url 'orders' %}" class="hover:text-[#2a0a0f] transition-colors flex items-center gap-1.5">
+                  <iconify-icon icon="solar:box-linear" class="text-[1.2em]"></iconify-icon> Orders
+                </a>
+                <a href="{% url 'product_list' %}" class="hover:text-[#2a0a0f] transition-colors flex items-center gap-1.5">
+                  <iconify-icon icon="solar:widget-linear" class="text-[1.2em]"></iconify-icon> Categories
+                </a>
+              </nav>
+            </header>
+
+            <footer class="p-5 md:p-6 flex justify-between items-end relative z-20">
+              <div class="text-xs text-[#3a1116]/60 max-w-[200px] leading-relaxed font-light">
+                Trusted sellers, real reviews. Shopping made effortless in real-time.
+              </div>
+              <div class="flex items-center gap-4 text-xs text-[#3a1116]/60 pointer-events-auto font-light">
+                <span>Marketplace // 2026</span>
+                <a href="{% url 'product_list' %}" class="w-8 h-8 rounded-full border border-[#7a1f2b]/10 flex items-center justify-center hover:bg-[#7a1f2b]/5 transition-colors text-[#7a1f2b]">
+                  <iconify-icon icon="solar:arrow-up-right-linear" class="text-[1.2em]"></iconify-icon>
+                </a>
+              </div>
+            </footer>
+          </div>
+
+          <div class="relative z-10 w-full h-full flex items-center justify-center" style="transform-style: preserve-3d; perspective: 1000px;">
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none mix-blend-multiply z-30">
+              <h1 class="hero-title text-[7rem] md:text-[12rem] lg:text-[16rem] font-extralight tracking-tight text-[#1a0508] opacity-100 text-center leading-[0.8] uppercase">
+                Shop<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#7a1f2b] to-[#c98a4a] italic font-thin block mt-2 md:mt-4">Smarter</span>
+              </h1>
+            </div>
+
+            <div class="relative w-[280px] h-[360px] md:w-[320px] md:h-[420px] pointer-events-auto mt-12 md:mt-0" style="transform-style: preserve-3d; perspective: 1000px;" id="card-cluster"></div>
+          </div>
+
+          <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+          <script>
+            var MC_SHOWCASE = [
+              {% for p in showcase %}"{{ p.get_image|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}
+            ];
+
+            function initHeroSequence() {
+              const cluster = document.getElementById('card-cluster');
+              if (!cluster) return;
+              cluster.innerHTML = '';
+
+              const layouts = [
+                { z: 50, rx: -4, ry: 8, x: 0, y: 0, scale: 1, blur: 0, brightness: 1 },
+                { z: -80, rx: -15, ry: 12, x: -120, y: 110, scale: 0.85, blur: 0, brightness: 0.95 },
+                { z: -160, rx: 18, ry: -22, x: 140, y: -90, scale: 0.75, blur: 1, brightness: 0.9 },
+                { z: -250, rx: -25, ry: -5, x: -180, y: -40, scale: 0.65, blur: 2, brightness: 0.85 },
+                { z: -350, rx: 10, ry: 35, x: 60, y: 160, scale: 0.55, blur: 3, brightness: 0.8 }
+              ];
+              const fallback = "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=1200&auto=format&fit=crop";
+              const assets = layouts.map((l, i) => Object.assign({ url: MC_SHOWCASE[i] || fallback }, l));
+
+              assets.forEach((item) => {
+                const card = document.createElement('div');
+                card.className = `asset-card absolute inset-0 rounded-3xl bg-white/40 border border-[#7a1f2b]/10 p-[4px] shadow-2xl shadow-[#7a1f2b]/10 cursor-grab active:cursor-grabbing pointer-events-auto backdrop-blur-sm`;
+                card.style.transformStyle = 'preserve-3d';
+                card.style.perspective = '1000px';
+                card.innerHTML = `
+                  <div class="w-full h-full rounded-[20px] overflow-hidden relative bg-[#fbeee1] pointer-events-none" style="transform-style: preserve-3d; perspective: 1000px;">
+                    <div class="absolute inset-0 bg-white mix-blend-overlay z-10" style="opacity: ${1 - item.brightness}"></div>
+                    <img src="${item.url}" class="w-full h-full object-cover origin-center" style="filter: blur(${item.blur}px) brightness(${item.brightness});" alt="Product on ManoharCart">
+                  </div>`;
+                cluster.appendChild(card);
+              });
+
+              if (typeof gsap !== 'undefined') {
+                const cards = gsap.utils.toArray('.asset-card');
+                gsap.set(cards, {
+                  z: (i) => assets[i].z - 800,
+                  rotationX: (i) => assets[i].rx + (Math.random() * 60 - 30),
+                  rotationY: (i) => assets[i].ry + (Math.random() * 60 - 30),
+                  x: (i) => assets[i].x * 1.5,
+                  y: (i) => assets[i].y * 1.5,
+                  scale: (i) => assets[i].scale * 0.2,
+                  opacity: 0,
+                  transformOrigin: "center center"
+                });
+
+                const tl = gsap.timeline({ defaults: { ease: "power4.out" }, onComplete: initInteractions });
+                tl.fromTo('.frame-container', { opacity: 0 }, { duration: 1.5, opacity: 1, ease: "power2.inOut" })
+                  .to(cards, {
+                    duration: 2.8,
+                    z: (i) => assets[i].z, rotationX: (i) => assets[i].rx, rotationY: (i) => assets[i].ry,
+                    x: (i) => assets[i].x, y: (i) => assets[i].y, scale: (i) => assets[i].scale, opacity: 1,
+                    stagger: { each: 0.12, from: "end" }
+                  }, "-=0.5")
+                  .to('.hero-title', { duration: 2, opacity: 1, y: 0, ease: "expo.out" }, "-=2");
+
+                function initInteractions() {
+                  cards.forEach((card) => {
+                    gsap.to(card, { duration: 4 + Math.random() * 2, y: `+=${8 + Math.random() * 10}`, rotationX: `+=${Math.random() * 3 - 1.5}`, rotationY: `+=${Math.random() * 3 - 1.5}`, repeat: -1, yoyo: true, ease: "sine.inOut" });
+                  });
+                  if (typeof Draggable !== 'undefined') {
+                    Draggable.create(cards, {
+                      type: "x,y", edgeResistance: 0.8,
+                      onPress: function () { gsap.to(this.target, { z: "+=40", scale: "+=0.05", duration: 0.3, ease: "power2.out" }); },
+                      onRelease: function () { gsap.to(this.target, { z: "-=40", scale: "-=0.05", duration: 0.4, ease: "power2.out" }); }
+                    });
+                  }
+                  document.addEventListener('mousemove', (e) => {
+                    const x = (e.clientX / window.innerWidth - 0.5) * 20;
+                    const y = (e.clientY / window.innerHeight - 0.5) * 20;
+                    gsap.to(cluster, { duration: 1, rotationY: x, rotationX: -y, ease: "power2.out" });
+                    gsap.to('.hero-title', { duration: 1.5, x: -x * 2, y: -y * 2, ease: "power2.out" });
+                  });
+                }
+              }
+
+              if (typeof THREE !== 'undefined') {
+                try {
+                  const canvas = document.getElementById('webgl-canvas');
+                  if (canvas) {
+                    const scene = new THREE.Scene();
+                    scene.fog = new THREE.FogExp2(0xfbeee1, 0.08);
+                    const rect = canvas.parentElement.getBoundingClientRect();
+                    const camera = new THREE.PerspectiveCamera(75, rect.width / rect.height, 0.1, 100);
+                    camera.position.z = 5;
+                    const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+                    renderer.setSize(rect.width, rect.height);
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                    const geometry = new THREE.BufferGeometry();
+                    const count = 400;
+                    const positions = new Float32Array(count * 3);
+                    for (let i = 0; i < count * 3; i++) positions[i] = (Math.random() - 0.5) * 15;
+                    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                    const material = new THREE.PointsMaterial({ size: 0.04, color: 0x7a1f2b, transparent: true, opacity: 0.3, blending: THREE.NormalBlending });
+                    const particlesMesh = new THREE.Points(geometry, material);
+                    scene.add(particlesMesh);
+                    const clock = new THREE.Clock();
+                    function animateWebGL() {
+                      requestAnimationFrame(animateWebGL);
+                      const elapsedTime = clock.getElapsedTime();
+                      particlesMesh.rotation.y = elapsedTime * 0.03;
+                      particlesMesh.rotation.x = elapsedTime * 0.015;
+                      particlesMesh.position.y = Math.sin(elapsedTime * 0.2) * 0.5;
+                      renderer.render(scene, camera);
+                    }
+                    animateWebGL();
+                    window.addEventListener('resize', () => {
+                      const newRect = canvas.parentElement.getBoundingClientRect();
+                      camera.aspect = newRect.width / newRect.height;
+                      camera.updateProjectionMatrix();
+                      renderer.setSize(newRect.width, newRect.height);
+                    });
+                  }
+                } catch (e) { console.log("WebGL fallback triggered."); }
+              }
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHeroSequence);
+            else initHeroSequence();
+          </script>
+        </div>
+
+        <div class="grid lg:grid-cols-[1.05fr_.95fr]">
+          <section class="relative min-h-[42rem] overflow-hidden border-b border-[#7a1f2b]/10 bg-[#fbeee1] px-5 pb-8 pt-5 sm:px-8 sm:pb-10 lg:border-b-0 lg:border-r lg:px-10" style="background-image: radial-gradient(circle at 15% 8%, rgba(255,235,208,.95), transparent 31%), radial-gradient(circle at 82% 18%, rgba(255,200,150,.4), transparent 24%), linear-gradient(180deg,#fdf3e6 0%,#fffdf7 74%)">
+            <div aria-hidden="true" class="absolute left-5 top-0 h-full w-px bg-[#7a1f2b]/10 sm:left-8 lg:left-10"></div>
+            <div aria-hidden="true" class="absolute right-5 top-0 h-full w-px bg-[#7a1f2b]/10 sm:right-8 lg:right-10"></div>
+
+            <div class="relative z-10 grid gap-6 pt-8 lg:grid-cols-[.92fr_1fr] lg:items-end">
+              <div>
+                <div data-motion="kicker" class="inline-flex items-center gap-2 rounded-full border border-[#7a1f2b]/10 bg-white/65 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18rem] text-[#7a1f2b]/75 backdrop-blur" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), 0 .75rem 1.5rem rgba(122,31,43,.06);">
+                  <span class="h-2 w-2 rounded-full bg-[#93283a]"></span>
+                  Festive season sale
+                </div>
+                <h1 data-motion="headline" class="mt-5 max-w-3xl text-4xl font-semibold leading-[.96] tracking-tight text-[#1a0508] sm:text-6xl lg:text-7xl" aria-label="Everything you need, one cart away."><span aria-hidden="true" class="inline-block overflow-hidden align-bottom"><span class="headline-word inline-block translate-y-full opacity-0">Everything&nbsp;</span></span><span aria-hidden="true" class="inline-block overflow-hidden align-bottom"><span class="headline-word inline-block translate-y-full opacity-0">you&nbsp;</span></span><span aria-hidden="true" class="inline-block overflow-hidden align-bottom"><span class="headline-word inline-block translate-y-full opacity-0">need,&nbsp;</span></span><span aria-hidden="true" class="inline-block overflow-hidden align-bottom"><span class="headline-word inline-block translate-y-full opacity-0">one&nbsp;</span></span><span aria-hidden="true" class="inline-block overflow-hidden align-bottom"><span class="headline-word inline-block translate-y-full opacity-0">cart&nbsp;</span></span><span aria-hidden="true" class="inline-block overflow-hidden align-bottom"><span class="headline-word inline-block translate-y-full opacity-0">away.&nbsp;</span></span></h1>
+              </div>
+              <div data-motion="introCopy" class="max-w-xl lg:pb-2">
+                <p class="text-sm font-semibold leading-6 text-[#3a1116]/72 sm:text-base">
+                  Electronics, fashion, and home essentials from verified sellers — packed carefully, delivered fast, and backed by a no-questions returns policy.
+                </p>
+                <div class="mt-6 flex flex-wrap items-center gap-3">
+                  <a href="{% url 'product_list' %}" class="inline-flex items-center gap-2 rounded-full bg-[#7a1f2b] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#93283a]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.18), inset 0 -0.125rem .375rem rgba(0,0,0,.22), 0 1rem 2rem rgba(74,20,32,.16);">
+                    Browse the store
+                    <iconify-icon icon="solar:arrow-right-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                  </a>
+                  <a href="#reviews" class="inline-flex items-center gap-2 rounded-full px-4 py-3 text-xs font-semibold text-[#2a0a0f] transition hover:bg-white/65">
+                    Read customer reviews
+                    <iconify-icon icon="solar:bookmark-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="relative z-10 mt-8 h-[31rem] sm:h-[34rem]">
+              <div data-motion="frameLeft" class="absolute left-0 top-[19%] hidden h-[15rem] w-[10rem] overflow-hidden rounded-[1.5rem] border border-white/70 bg-white p-1 sm:block lg:left-[2%]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.92), 0 1.25rem 2.75rem rgba(74,20,32,.16);">
+                {% if spotlight.0 %}<a href="{% url 'product_detail' spotlight.0.slug %}"><img src="{{ spotlight.0.get_image }}" alt="{{ spotlight.0.name }}" class="h-full w-full rounded-[1.15rem] object-cover"></a>{% endif %}
+              </div>
+              <div data-motion="frameCenter" class="absolute left-1/2 top-0 z-20 h-[24rem] w-[78%] -translate-x-1/2 overflow-hidden rounded-[2rem] border border-white/75 bg-white p-1 sm:h-[28rem] sm:w-[55%]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.94), 0 1.75rem 4rem rgba(74,20,32,.2);">
+                {% if spotlight.1 %}<a href="{% url 'product_detail' spotlight.1.slug %}"><img src="{{ spotlight.1.get_image }}" alt="{{ spotlight.1.name }}" class="h-full w-full rounded-[1.65rem] object-cover"></a>{% endif %}
+                <div class="absolute bottom-3 left-3 right-3 rounded-[1.25rem] border border-white/25 bg-[#260609]/55 p-3 text-white backdrop-blur-md">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-[0.14rem] text-white/62">Deal of the day</p>
+                      <p class="mt-1 text-sm font-semibold">{% if spotlight.1 %}{{ spotlight.1.name|truncatechars:34 }}{% else %}Up to 40% off electronics.{% endif %}</p>
+                    </div>
+                    <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-[#260609]">
+                      <iconify-icon icon="solar:bag-check-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div data-motion="frameTop" class="absolute left-[8%] top-[3%] z-10 h-[11rem] w-[12rem] overflow-hidden rounded-[1.5rem] border border-white/70 bg-white p-1 sm:left-[18%]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), 0 1.25rem 2.5rem rgba(74,20,32,.13);">
+                {% if spotlight.2 %}<a href="{% url 'product_detail' spotlight.2.slug %}"><img src="{{ spotlight.2.get_image }}" alt="{{ spotlight.2.name }}" class="h-full w-full rounded-[1.15rem] object-cover"></a>{% endif %}
+              </div>
+              <div data-motion="frameBottom" class="absolute bottom-0 left-[7%] z-20 h-[12rem] w-[13rem] overflow-hidden rounded-[1.5rem] border border-white/70 bg-white p-1 sm:left-[20%]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), 0 1.25rem 2.5rem rgba(74,20,32,.14);">
+                {% if spotlight.3 %}<a href="{% url 'product_detail' spotlight.3.slug %}"><img src="{{ spotlight.3.get_image }}" alt="{{ spotlight.3.name }}" class="h-full w-full rounded-[1.15rem] object-cover"></a>{% endif %}
+              </div>
+              <div data-motion="frameRight" class="absolute right-0 top-[18%] h-[16rem] w-[10rem] overflow-hidden rounded-[1.5rem] border border-white/70 bg-white p-1 sm:right-[2%]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.92), 0 1.25rem 2.75rem rgba(74,20,32,.16);">
+                {% if spotlight.4 %}<a href="{% url 'product_detail' spotlight.4.slug %}"><img src="{{ spotlight.4.get_image }}" alt="{{ spotlight.4.name }}" class="h-full w-full rounded-[1.15rem] object-cover"></a>{% endif %}
+              </div>
+              <div data-motion="orbitBadge" class="absolute bottom-10 right-[12%] z-30 hidden rounded-full border border-[#7a1f2b]/10 bg-[#fdf6ec]/85 px-4 py-3 text-xs font-semibold text-[#2a0a0f] backdrop-blur sm:flex sm:items-center sm:gap-2" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.92), 0 1rem 2rem rgba(74,20,32,.13);">
+                <iconify-icon icon="solar:delivery-linear" stroke-width="1.5" class="text-base text-[#7a1f2b]"></iconify-icon>
+                Free 2-day delivery
+              </div>
+            </div>
+          </section>
+
+          <aside class="relative overflow-hidden bg-[#fffaf2]">
+            <div class="grid gap-3 p-4 sm:grid-cols-3 lg:grid-cols-1 lg:p-5 xl:grid-cols-3">
+              {% for product in quickpicks %}
+              <article data-motion="product{{ forloop.counter|stringformat:'s' }}" class="group relative h-48 overflow-hidden rounded-[1.5rem] border border-white/70 bg-white p-1 sm:h-56 lg:h-48 xl:h-44" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), 0 1rem 2rem rgba(58,17,22,.12);">
+                <a href="{% url 'product_detail' product.slug %}">
+                  <img src="{{ product.get_image }}" alt="{{ product.name }}" class="h-full w-full rounded-[1.15rem] object-cover transition duration-700 group-hover:scale-105">
+                </a>
+                {% if product.discount_percent %}
+                <span class="absolute top-3 left-3 rounded-full bg-[#b3261e] px-2 py-1 text-[10px] font-bold text-white">-{{ product.discount_percent }}%</span>
+                {% endif %}
+                <button onclick="mcAddToCart({{ product.id }}, this)" class="absolute bottom-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-[#2a0a0f] text-white" aria-label="Add {{ product.name }} to cart">
+                  <iconify-icon icon="solar:cart-plus-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                </button>
+              </article>
+              {% empty %}
+              <div class="col-span-full rounded-[1.5rem] border border-dashed border-[#7a1f2b]/20 p-6 text-center text-xs font-semibold text-[#3a1116]/50">
+                No deals yet — seed some products from the product admin.
+              </div>
+              {% endfor %}
+            </div>
+
+            <section id="reviews" class="relative overflow-hidden border-y border-[#7a1f2b]/10 bg-[#fdf0e3] px-5 py-10 sm:px-8 lg:px-10" style="background-image: radial-gradient(circle at 75% 18%, rgba(255,255,255,.9), transparent 32%), linear-gradient(180deg,#fdf0e3 0%,#fffdf9 74%); box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), inset 0 -0.0625rem 0 rgba(74,20,32,.08);">
+              <div class="mb-8 flex items-start justify-between gap-5">
+                <div>
+                  <p data-motion="storyKicker" class="text-xs font-semibold uppercase tracking-[0.18rem] text-[#8a4a1e]/65">Customer voices</p>
+                  <h2 data-motion="storyTitle" class="mt-2 text-2xl font-semibold tracking-tight text-[#1a0e08] sm:text-3xl">Shopping people actually trust.</h2>
+                  <p data-motion="storyCopy" class="mt-2 max-w-xl text-sm font-semibold leading-6 text-[#2a1610]/68">
+                    Real orders, real reviews — every purchase backed by verified sellers and easy returns.
+                  </p>
+                </div>
+                <a href="{% url 'product_list' %}" class="hidden items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold sm:inline-flex">
+                  Browse products
+                  <iconify-icon icon="solar:arrow-right-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                </a>
+              </div>
+
+              <div class="relative mx-auto flex min-h-[23rem] max-w-2xl items-center justify-center">
+                <img data-motion="avatar1" class="absolute left-0 top-4 h-16 w-16 rounded-full border-4 border-white object-cover shadow-xl" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=200&auto=format&fit=crop" alt="Customer portrait">
+                <img data-motion="avatar2" class="absolute right-3 top-5 h-16 w-16 rounded-full border-4 border-white object-cover shadow-xl" src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?q=80&w=200&auto=format&fit=crop" alt="Customer portrait">
+                <img data-motion="avatar3" class="absolute bottom-12 left-12 h-14 w-14 rounded-full border-4 border-white object-cover shadow-xl" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop" alt="Customer portrait">
+                <img data-motion="avatar4" class="absolute bottom-10 right-8 h-14 w-14 rounded-full border-4 border-white object-cover shadow-xl" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=200&auto=format&fit=crop" alt="Customer portrait">
+
+                <div data-motion="testimonial" class="max-w-md rounded-[1.75rem] border border-white/70 bg-white/55 px-6 py-7 text-center backdrop-blur" style="background-image: linear-gradient(180deg, rgba(255,255,255,.74), rgba(255,255,255,.42)); box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.95), inset 0 -0.0625rem .25rem rgba(58,17,22,.08), 0 1rem 3rem rgba(122,31,43,.12);">
+                  <p class="text-sm font-semibold leading-6 text-[#1a0e08]">
+                    "Ordered a laptop and it arrived a day early, perfectly packed. Tracking was spot-on the whole way — easiest online order I've made."
+                  </p>
+                  <div class="mt-6">
+                    <p class="text-sm font-semibold">Ritika Sharma</p>
+                    <p class="mt-1 text-xs font-semibold text-[#2a1610]/55">Verified buyer</p>
+                  </div>
+                  <div class="mt-5 flex justify-center gap-2">
+                    <button aria-label="Previous review" class="grid h-8 w-8 place-items-center rounded-full bg-[#2a0a0f] text-white transition hover:scale-105">
+                      <iconify-icon icon="solar:arrow-left-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                    </button>
+                    <button aria-label="Next review" class="grid h-8 w-8 place-items-center rounded-full bg-[#2a0a0f] text-white transition hover:scale-105">
+                      <iconify-icon icon="solar:arrow-right-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section id="newsletter" class="relative overflow-hidden bg-[#c9a084] p-5 sm:p-8 lg:p-10">
+              <div data-motion="newsletter" class="relative overflow-hidden rounded-[1.75rem] border border-white/20 bg-[#4a1420] px-6 py-8 text-[#fbf0e2] sm:px-8 sm:py-9" style="background-image: radial-gradient(circle at 12% 35%, rgba(255,220,194,.18), transparent 28%), linear-gradient(180deg,#93283a 0%,#3a0e15 100%); box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.24), inset 0 -0.25rem .75rem rgba(0,0,0,.22), 0 1.25rem 3rem rgba(38,6,9,.22);">
+                <div class="grid items-center gap-6 md:grid-cols-[.68fr_1fr]">
+                  <div class="select-none text-7xl font-semibold leading-[.82] tracking-tight text-[#f0ded0]" style="text-shadow: 0 .125rem 0 rgba(255,255,255,.20), 0 .5rem 1.25rem rgba(0,0,0,.24);">
+                    30<br>%
+                  </div>
+                  <div>
+                    <h2 class="text-2xl font-semibold tracking-tight text-[#fbf0e2] sm:text-3xl">Get 30% off your first order.</h2>
+                    <p class="mt-4 max-w-xl text-sm font-semibold leading-6 text-[#f5e6d3]/82">
+                      Sign up for early access to flash sales, restocks, and members-only pricing.
+                    </p>
+                    <form class="mt-6 flex max-w-xl flex-col gap-3 sm:flex-row" action="#" aria-label="Newsletter subscription form" data-newsletter="true">
+                      <label for="email" class="sr-only">Email address</label>
+                      <div class="flex min-h-12 flex-1 items-center gap-2 rounded-full border border-white/25 bg-[#3a0e15]/55 px-4" style="box-shadow: inset 0 0.125rem .375rem rgba(0,0,0,.22), inset 0 0.0625rem 0 rgba(255,255,255,.12);">
+                        <iconify-icon icon="solar:letter-linear" stroke-width="1.5" class="text-lg text-[#f5e6d3]/70"></iconify-icon>
+                        <input id="email" name="email" type="email" required placeholder="Enter your email" class="w-full bg-transparent text-sm font-semibold text-white placeholder:text-[#f5e6d3]/50 focus:outline-none">
+                      </div>
+                      <button type="submit" class="rounded-full bg-[#f0ded0] px-5 py-3 text-xs font-semibold text-[#3a1116] transition hover:bg-white" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.75), inset 0 -0.125rem .25rem rgba(58,17,22,.16), 0 .75rem 1.5rem rgba(0,0,0,.16);">
+                        Claim discount
+                      </button>
+                      <p data-newsletter-msg class="mt-3 hidden w-full text-xs font-semibold text-[#f5e6d3]" role="status" aria-live="polite"></p>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </header>
+
+      <section class="relative z-10 border-b border-[#7a1f2b]/10 bg-[#fffaf2] px-5 py-10 sm:px-8 lg:px-10 lg:py-12" style="background-image: radial-gradient(circle at 45% 0%, rgba(255,210,150,.35), transparent 26%), linear-gradient(180deg,#fffaf2 0%,#fffef9 66%); box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9)" id="shop">
+        <div class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p data-motion="collectionKicker" class="text-xs font-semibold uppercase tracking-[0.18rem] text-[#8a4a1e]/65">Shop by category</p>
+            <h2 data-motion="collectionTitle" class="mt-2 text-3xl font-semibold tracking-tight text-[#1a0e08] sm:text-4xl">Bestsellers this week</h2>
+            <p data-motion="collectionCopy" class="mt-3 max-w-2xl text-sm font-semibold leading-6 text-[#1a0e08]/70 sm:text-base">
+              Top-rated picks across {{ total_products }} products — restocked daily, priced to move.
+            </p>
+          </div>
+          <a href="{% url 'product_list' %}" class="inline-flex w-fit items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold hover:bg-white/70">
+            Browse all
+            <iconify-icon icon="solar:arrow-right-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+          </a>
+        </div>
+
+        <div data-motion="tabs" class="mb-8 grid grid-cols-2 overflow-hidden rounded-[1.35rem] border border-[#7a1f2b]/10 bg-white/55 p-1 sm:grid-cols-3 lg:grid-cols-6" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), 0 .75rem 2rem rgba(74,58,18,.06);">
+          <a href="{% url 'product_list' %}" class="rounded-2xl px-4 py-4 text-center text-xs font-semibold text-[#1a1a11] hover:bg-white/70">All</a>
+          {% for cat in categories %}
+          <a href="{% url 'product_list' %}?category={{ cat.slug }}" class="rounded-2xl px-4 py-4 text-center text-xs font-semibold text-[#1a1a11] hover:bg-[#d4a054]" style="{% if forloop.first %}background:#d4a054;box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.8), inset 0 -0.125rem .35rem rgba(128,80,0,.16), 0 .5rem 1.25rem rgba(184,120,0,.12);{% endif %}">
+            {{ cat.icon }} {{ cat.name }}
+          </a>
+          {% endfor %}
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {% for product in bestsellers|slice:":4" %}
+          <article data-motion="collection{{ forloop.counter }}" class="group overflow-hidden rounded-[1.5rem] border border-white/70 bg-white p-1" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), 0 1rem 2.25rem rgba(68,47,10,.12);">
+            <a href="{% url 'product_detail' product.slug %}">
+              <img src="{{ product.get_image }}" alt="{{ product.name }}" class="h-72 w-full rounded-[1.15rem] object-cover transition duration-700 group-hover:scale-[1.03]">
+            </a>
+            <div class="p-3">
+              <p class="truncate text-xs font-semibold text-[#1a0e08]">{{ product.name }}</p>
+              <p class="mt-1 text-sm font-bold text-[#7a1f2b]">₹{{ product.price }}</p>
+            </div>
+          </article>
+          {% empty %}
+          <div class="col-span-full rounded-[1.5rem] border border-dashed border-[#7a1f2b]/20 p-10 text-center text-sm font-semibold text-[#3a1116]/50">
+            No products yet. Run <code>python manage.py seed_data</code> or add some from the product admin.
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="relative z-10 border-b border-[#7a1f2b]/10 bg-[#fffaf2] px-5 py-12 sm:px-8 lg:px-10 lg:py-24" style="background-image: radial-gradient(circle at 45% 0%, rgba(255,210,150,.35), transparent 26%), linear-gradient(180deg,#fffaf2 0%,#fffef9 66%); box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9)" id="story">
+        <div class="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-center">
+          <div class="max-w-xl">
+            <p data-motion="storyKicker" class="text-xs font-semibold uppercase tracking-[0.18rem] text-[#8a4a1e]/65">Our story</p>
+            <h2 data-motion="storyTitle" class="mt-4 text-4xl font-semibold tracking-tight text-[#1a0e08] sm:text-5xl lg:text-6xl lg:leading-[1.1]">Built for how people actually shop</h2>
+            <p data-motion="storyCopy" class="mt-6 text-sm font-semibold leading-relaxed text-[#1a0e08]/70 sm:text-base">
+              ManoharCart started with a simple idea: online shopping should feel as trustworthy as a neighbourhood store. Verified sellers, honest photos, and a checkout that never keeps you guessing.
+            </p>
+            <div class="mt-10 flex flex-wrap items-center gap-4 sm:gap-6">
+              <a href="{% url 'product_list' %}" class="inline-flex items-center gap-2 rounded-full bg-[#4a1420] px-6 py-3 text-xs font-semibold text-white transition hover:bg-[#6d1b26]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.16), inset 0 -0.125rem .375rem rgba(0,0,0,.28), 0 .75rem 1.5rem rgba(74,20,32,.18);">
+                Browse the store
+                <iconify-icon icon="solar:arrow-right-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+              </a>
+              <a href="{% if request.user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'register' %}{% endif %}" class="inline-flex items-center gap-2 rounded-full px-4 py-3 text-xs font-semibold text-[#1a0e08] transition hover:bg-white/50">
+                {% if request.user.is_authenticated %}My account{% else %}Create an account{% endif %}
+              </a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 pb-8 sm:gap-6 sm:pb-16">
+            <article data-motion="storyImage1" class="group overflow-hidden rounded-[1.5rem] border border-white/70 bg-white p-1" style="box-shadow: rgba(255, 255, 255, 0.9) 0px 0.0625rem 0px inset, rgba(68, 47, 10, 0.12) 0px 1rem 2.25rem;">
+              <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=800&auto=format&fit=crop" alt="Packages being prepared for delivery" class="h-[20rem] w-full rounded-[1.15rem] object-cover transition duration-700 group-hover:scale-[1.03] sm:h-[28rem] lg:h-[36rem]">
+            </article>
+            <article data-motion="storyImage2" class="group mt-12 overflow-hidden rounded-[1.5rem] border border-white/70 bg-white p-1 sm:mt-20" style="box-shadow: rgba(255, 255, 255, 0.9) 0px 0.0625rem 0px inset, rgba(68, 47, 10, 0.12) 0px 1rem 2.25rem;">
+              <img src="https://images.unsplash.com/photo-1607083206968-13611e3d76db?q=80&w=1200&auto=format&fit=crop" alt="Delivery courier handing over a parcel" class="h-[18rem] w-full rounded-[1.15rem] object-cover transition duration-700 group-hover:scale-[1.03] sm:h-[24rem] lg:h-[30rem]">
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="deals" class="relative z-10 grid border-b border-[#7a1f2b]/10 bg-white lg:grid-cols-[1fr_1.15fr]">
+        <div class="relative overflow-hidden border-b border-[#7a1f2b]/10 p-5 sm:p-8 lg:border-b-0 lg:border-r lg:p-10">
+          <p data-motion="journalKicker" class="text-xs font-semibold uppercase tracking-[0.18rem] text-[#7a1f2b]/65">Delivery promise</p>
+          <h2 data-motion="journalTitle" class="mt-2 text-3xl font-semibold tracking-tight text-[#1a0e08] sm:text-4xl">Fast, tracked, and no-fuss returns</h2>
+          <p data-motion="journalCopy" class="mt-4 max-w-xl text-sm font-semibold leading-6 text-[#1a0e08]/65">
+            Real-time tracking, secure packaging, and a 15-day return window on every order — no forms, no waiting on hold.
+          </p>
+          <div class="mt-8 grid grid-cols-3 gap-3">
+            <div data-motion="stat1" class="rounded-2xl border border-[#7a1f2b]/10 bg-[#faf3ea] p-4" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), inset 0 -0.125rem .375rem rgba(58,17,22,.06);">
+              <p class="text-2xl font-semibold tracking-tight">{{ total_products }}</p>
+              <p class="mt-1 text-xs font-semibold text-[#1a0e08]/55">products</p>
+            </div>
+            <div data-motion="stat2" class="rounded-2xl border border-[#7a1f2b]/10 bg-[#faf3ea] p-4" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), inset 0 -0.125rem .375rem rgba(58,17,22,.06);">
+              <p class="text-2xl font-semibold tracking-tight">{{ categories.count }}</p>
+              <p class="mt-1 text-xs font-semibold text-[#1a0e08]/55">categories</p>
+            </div>
+            <div data-motion="stat3" class="rounded-2xl border border-[#7a1f2b]/10 bg-[#faf3ea] p-4" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), inset 0 -0.125rem .375rem rgba(58,17,22,.06);">
+              <p class="text-2xl font-semibold tracking-tight">2-day</p>
+              <p class="mt-1 text-xs font-semibold text-[#1a0e08]/55">delivery</p>
+            </div>
+          </div>
+        </div>
+        <div class="relative min-h-[27rem] overflow-hidden p-5 sm:p-8">
+          <div data-motion="journalImage" class="h-full min-h-[24rem] overflow-hidden rounded-[2rem] border border-white/75 bg-white p-1" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.92), 0 1.5rem 3rem rgba(74,20,32,.13);">
+            <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1600&auto=format&fit=crop" alt="Warehouse packing station" class="h-full min-h-[24rem] w-full rounded-[1.65rem] object-cover">
+          </div>
+        </div>
+      </section>
+
+      <footer class="relative z-10 bg-[#c9a084] px-5 py-10 sm:px-8 lg:px-10" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.32);">
+        <div class="grid gap-10 border-b border-[#7a1f2b]/15 pb-10 lg:grid-cols-[1.3fr_.7fr_.7fr_.7fr_1fr]">
+          <div>
+            <a href="{% url 'home' %}" class="text-xl font-semibold tracking-tight">MANOHARCART</a>
+            <p class="mt-4 max-w-sm text-xs font-semibold leading-5 text-[#3a1116]/65">
+              A trusted online marketplace for electronics, fashion, and home essentials — fast delivery, honest pricing.
+            </p>
+            <div class="mt-5 flex gap-2">
+              <a href="#" aria-label="Instagram" class="grid h-8 w-8 place-items-center rounded-lg bg-[#4a1420] text-white">
+                <iconify-icon icon="solar:camera-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+              </a>
+              <a href="#" aria-label="Support chat" class="grid h-8 w-8 place-items-center rounded-lg bg-[#4a1420] text-white">
+                <iconify-icon icon="solar:chat-round-dots-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+              </a>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold">Shop</h3>
+            <ul class="mt-4 space-y-3 text-xs font-semibold text-[#3a1116]/65">
+              <li><a href="{% url 'product_list' %}?sort=newest">New arrivals</a></li>
+              <li><a href="{% url 'product_list' %}?sort=popular">Best sellers</a></li>
+              <li><a href="{% url 'product_list' %}">Deals</a></li>
+              <li><a href="{% url 'product_list' %}?sort=price_asc">Budget picks</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold">Company</h3>
+            <ul class="mt-4 space-y-3 text-xs font-semibold text-[#3a1116]/65">
+              <li><a href="#story">About</a></li>
+              <li><a href="#">Sellers</a></li>
+              <li><a href="#">Careers</a></li>
+              <li><a href="#">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold">Support</h3>
+            <ul class="mt-4 space-y-3 text-xs font-semibold text-[#3a1116]/65">
+              <li><a href="#">Shipping</a></li>
+              <li><a href="#">Returns</a></li>
+              <li><a href="{% url 'orders' %}">Track order</a></li>
+              <li><a href="{% if request.user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}">Accounts</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold">Contact us</h3>
+            <ul class="mt-4 space-y-3 text-xs font-semibold text-[#3a1116]/65">
+              <li class="flex items-center gap-2">
+                <iconify-icon icon="solar:phone-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                +91 98765 43210
+              </li>
+              <li class="flex items-center gap-2">
+                <iconify-icon icon="solar:letter-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                support@manoharcart.com
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="flex flex-col justify-between gap-4 pt-6 text-xs font-semibold text-[#3a1116]/55 sm:flex-row">
+          <div class="flex gap-5">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Sitemap</a>
+          </div>
+          <p>Copyright 2026 ManoharCart. All rights reserved.</p>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <div id="mcToast" class="pointer-events-none fixed bottom-6 right-6 z-[9998] translate-y-24 rounded-2xl bg-[#2a0a0f] px-5 py-3 text-sm font-semibold text-white opacity-0 shadow-2xl transition-all duration-300">
+    <span id="mcToastMsg">Added to cart</span>
+  </div>
+
+  <script>
+    function mcShowToast(msg) {
+      var toast = document.getElementById('mcToast');
+      document.getElementById('mcToastMsg').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(window.__mcToastTimer);
+      window.__mcToastTimer = setTimeout(function () {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2600);
+    }
+
+    function mcAddToCart(productId, btn) {
+      fetch('/cart/add/' + productId + '/', { method: 'GET', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data.success) {
+            mcShowToast(data.message || 'Added to cart');
+            document.querySelectorAll('[data-mc-cart-badge]').forEach(function (el) {
+              el.textContent = data.cart_count;
+              el.classList.remove('hidden');
+            });
+          } else {
+            mcShowToast('Could not add to cart');
+          }
+        })
+        .catch(function () { mcShowToast('Could not add to cart'); });
+    }
+  </script>
+
+  <script>
+    (function () {
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var gsapReady = typeof gsap !== 'undefined';
+      var motionTime = document.getElementById('motionTime');
+      var progress = document.getElementById('motionProgress');
+      var curtain = document.getElementById('motionCurtain');
+      var pageShell = document.getElementById('pageShell');
+
+      function splitHeadline() {
+        var el = document.querySelector('[data-motion="headline"]');
+        if (!el) return [];
+        var text = el.textContent.trim();
+        el.setAttribute('aria-label', text);
+        el.innerHTML = text.split(/\s+/).map(function (word) {
+          return '<span aria-hidden="true" class="inline-block overflow-hidden align-bottom"><span class="headline-word inline-block translate-y-full opacity-0">' + word + '&nbsp;</span></span>';
+        }).join('');
+        return el.querySelectorAll('.headline-word');
+      }
+
+      var headlineWords = splitHeadline();
+
+      if (reduceMotion || !gsapReady) {
+        if (curtain) curtain.style.display = 'none';
+        document.querySelectorAll('[data-motion], .headline-word').forEach(function (el) {
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+        });
+      } else {
+        gsap.set(pageShell, { y: 26, scale: 0.985, opacity: 0 });
+        gsap.set('[data-motion="nav"], [data-motion="kicker"], [data-motion="introCopy"]', { y: 18, opacity: 0 });
+        gsap.set(headlineWords, { yPercent: 105, opacity: 0 });
+        gsap.set('[data-motion="frameCenter"]', { y: 50, scale: 0.92, rotate: -1.5, opacity: 0 });
+        gsap.set('[data-motion="frameLeft"], [data-motion="frameTop"], [data-motion="frameBottom"], [data-motion="frameRight"]', { y: 40, scale: 0.9, rotate: 3, opacity: 0 });
+        gsap.set('[data-motion="product1"], [data-motion="product2"], [data-motion="product3"]', { y: 30, opacity: 0, scale: 0.96 });
+        gsap.set('[data-motion="storyKicker"], [data-motion="storyTitle"], [data-motion="storyCopy"], [data-motion="testimonial"], [data-motion="newsletter"]', { y: 28, opacity: 0 });
+        gsap.set('[data-motion^="avatar"]', { scale: 0.7, opacity: 0 });
+        gsap.set('[data-motion="collectionKicker"], [data-motion="collectionTitle"], [data-motion="collectionCopy"], [data-motion="tabs"], [data-motion^="collection"]', { y: 34, opacity: 0 });
+        gsap.set('[data-motion="journalKicker"], [data-motion="journalTitle"], [data-motion="journalCopy"], [data-motion^="stat"], [data-motion="journalImage"]', { y: 32, opacity: 0 });
+        gsap.set('[data-motion="orbitBadge"]', { scale: 0.82, opacity: 0, y: 20 });
+
+        var clock = { t: 0 };
+        var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+        tl.to(clock, {
+          t: 8, duration: 8, ease: 'none',
+          onUpdate: function () { motionTime.textContent = String(clock.t).padStart(4, '0').slice(0, 4); }
+        }, 0)
+          .to(progress, { scaleX: 1, duration: 8, ease: 'none' }, 0)
+          .from('.curtain-word', { y: 18, opacity: 0, duration: 0.7, stagger: 0.12 }, 0.12)
+          .from('.curtain-title', { y: 48, opacity: 0, scale: 0.98, duration: 1.15 }, 0.35)
+          .to('.curtain-title', { y: -18, opacity: 0, duration: 0.75, ease: 'power2.inOut' }, 1.9)
+          .to('.curtain-word', { opacity: 0, duration: 0.45 }, 2.05)
+          .to(curtain, { yPercent: -100, duration: 1.15, ease: 'expo.inOut' }, 2.3)
+          .to(pageShell, { y: 0, scale: 1, opacity: 1, duration: 1.1, ease: 'expo.out' }, 2.55)
+          .to('[data-motion="nav"]', { y: 0, opacity: 1, duration: 0.7 }, 2.9)
+          .to('[data-motion="kicker"]', { y: 0, opacity: 1, duration: 0.7 }, 3.12)
+          .to(headlineWords, { yPercent: 0, opacity: 1, duration: 0.78, stagger: 0.045, ease: 'expo.out' }, 3.35)
+          .to('[data-motion="introCopy"]', { y: 0, opacity: 1, duration: 0.75 }, 3.86)
+          .to('[data-motion="frameCenter"]', { y: 0, scale: 1, rotate: 0, opacity: 1, duration: 1.05, ease: 'expo.out' }, 4.1)
+          .to('[data-motion="frameLeft"], [data-motion="frameTop"], [data-motion="frameBottom"], [data-motion="frameRight"]', { y: 0, scale: 1, rotate: 0, opacity: 1, duration: 0.9, stagger: 0.11, ease: 'back.out(1.35)' }, 4.45)
+          .to('[data-motion="orbitBadge"]', { scale: 1, y: 0, opacity: 1, duration: 0.55 }, 5.05)
+          .to('[data-motion="product1"], [data-motion="product2"], [data-motion="product3"]', { y: 0, opacity: 1, scale: 1, duration: 0.75, stagger: 0.12 }, 5.18)
+          .to('[data-motion="storyKicker"], [data-motion="storyTitle"], [data-motion="storyCopy"]', { y: 0, opacity: 1, duration: 0.65, stagger: 0.08 }, 5.68)
+          .to('[data-motion^="avatar"]', { scale: 1, opacity: 1, duration: 0.7, stagger: 0.09, ease: 'back.out(1.6)' }, 5.98)
+          .to('[data-motion="testimonial"]', { y: 0, opacity: 1, duration: 0.75 }, 6.2)
+          .to('[data-motion="newsletter"]', { y: 0, opacity: 1, duration: 0.8 }, 6.55)
+          .to('[data-motion="collectionKicker"], [data-motion="collectionTitle"], [data-motion="collectionCopy"]', { y: 0, opacity: 1, duration: 0.7, stagger: 0.08 }, 6.85)
+          .to('[data-motion="tabs"]', { y: 0, opacity: 1, duration: 0.65 }, 7.12)
+          .to('[data-motion^="collection"]', { y: 0, opacity: 1, duration: 0.7, stagger: 0.07 }, 7.25)
+          .to('[data-motion="journalKicker"], [data-motion="journalTitle"], [data-motion="journalCopy"], [data-motion^="stat"], [data-motion="journalImage"]', { y: 0, opacity: 1, duration: 0.72, stagger: 0.06 }, 7.48);
+
+        gsap.to('[data-motion="frameLeft"], [data-motion="frameRight"]', {
+          y: function (i) { return i ? -10 : 10; }, rotate: function (i) { return i ? 0.6 : -0.6; },
+          duration: 3.2, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 6.4
+        });
+
+        gsap.to('[data-motion="frameTop"], [data-motion="frameBottom"], [data-motion^="avatar"]', {
+          y: function (i) { return i % 2 ? 9 : -9; }, x: function (i) { return i % 2 ? -5 : 5; },
+          duration: 3.6, repeat: -1, yoyo: true, stagger: 0.14, ease: 'sine.inOut', delay: 6.6
+        });
+      }
+
+      (function initWebGL() {
+        var canvas = document.getElementById('auraCanvas');
+        var fallback = document.getElementById('webglFallback');
+        if (!canvas || reduceMotion || typeof THREE === 'undefined') { if (canvas) canvas.style.display = 'none'; return; }
+
+        try {
+          var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          var scene = new THREE.Scene();
+          var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+          camera.position.z = 9;
+          var group = new THREE.Group();
+          scene.add(group);
+
+          function seeded(seed) {
+            var value = seed % 2147483647;
+            return function () { value = value * 16807 % 2147483647; return (value - 1) / 2147483646; };
+          }
+
+          var rand = seeded(1947);
+          var geometry = new THREE.BufferGeometry();
+          var count = 680;
+          var positions = new Float32Array(count * 3);
+          var colors = new Float32Array(count * 3);
+
+          for (var i = 0; i < count; i++) {
+            var radius = 2.1 + rand() * 5.6;
+            var angle = rand() * Math.PI * 2;
+            positions[i * 3] = Math.cos(angle) * radius;
+            positions[i * 3 + 1] = (rand() - 0.5) * 6.8;
+            positions[i * 3 + 2] = Math.sin(angle) * radius;
+            var warm = rand();
+            colors[i * 3] = 0.65 + warm * 0.2;
+            colors[i * 3 + 1] = 0.35 + warm * 0.15;
+            colors[i * 3 + 2] = 0.3 + warm * 0.1;
+          }
+
+          geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+          var material = new THREE.PointsMaterial({ size: 0.035, vertexColors: true, transparent: true, opacity: 0.58, depthWrite: false });
+          var points = new THREE.Points(geometry, material);
+          group.add(points);
+
+          function resize() {
+            var width = window.innerWidth, height = window.innerHeight;
+            renderer.setSize(width, height, false);
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+          }
+          window.addEventListener('resize', resize);
+          resize();
+
+          var mx = 0, my = 0;
+          window.addEventListener('mousemove', function (event) {
+            mx = (event.clientX / window.innerWidth - 0.5) * 0.18;
+            my = (event.clientY / window.innerHeight - 0.5) * 0.18;
+          });
+
+          function animate(time) {
+            requestAnimationFrame(animate);
+            group.rotation.y = time * 0.00008 + mx;
+            group.rotation.x = Math.sin(time * 0.00018) * 0.055 + my;
+            points.rotation.z = time * 0.000045;
+            renderer.render(scene, camera);
+          }
+
+          if (fallback) fallback.style.opacity = '0.55';
+          animate(0);
+        } catch (error) {
+          canvas.style.display = 'none';
+          if (fallback) fallback.style.opacity = '0.85';
+        }
+      })();
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+          var id = this.getAttribute('href');
+          if (id && id.length > 1) {
+            var target = document.querySelector(id);
+            if (target) { e.preventDefault(); target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); }
+          }
+        });
+      });
+
+      var form = document.querySelector('form[data-newsletter]');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var input = form.querySelector('input[type="email"]');
+          var msg = form.querySelector('[data-newsletter-msg]');
+          if (input && input.value && input.checkValidity()) {
+            if (msg) { msg.textContent = 'Thank you — your discount code is on its way.'; msg.classList.remove('hidden'); }
+            input.value = '';
+          } else {
+            if (msg) { msg.textContent = 'Please enter a valid email address.'; msg.classList.remove('hidden'); }
+            if (input) input.focus();
+          }
+        });
+      }
+
+      (function () {
+        var data = [
+          { q: '"Ordered a laptop and it arrived a day early, perfectly packed. Tracking was spot-on the whole way — easiest online order I\u2019ve made."', n: 'Ritika Sharma', r: 'Verified buyer' },
+          { q: '"Returned a pair of shoes that didn\u2019t fit — refund landed in three days, no back-and-forth. That\u2019s rare."', n: 'Aditya Rao', r: 'Verified buyer' },
+          { q: '"Prices actually beat the marketplaces I usually check, and the seller ratings meant I knew what I was getting."', n: 'Meera Iyer', r: 'Verified buyer' }
+        ];
+        var idx = 0;
+        var block = document.querySelector('[data-motion="testimonial"]');
+        if (!block) return;
+        var qEl = block.querySelector('p');
+        var nameEl = block.querySelectorAll('p')[1];
+        var roleEl = block.querySelectorAll('p')[2];
+        var btns = block.querySelectorAll('button');
+        function render() { var d = data[idx]; if (qEl) qEl.textContent = d.q; if (nameEl) nameEl.textContent = d.n; if (roleEl) roleEl.textContent = d.r; }
+        if (btns[0]) btns[0].addEventListener('click', function () { idx = (idx - 1 + data.length) % data.length; render(); });
+        if (btns[1]) btns[1].addEventListener('click', function () { idx = (idx + 1) % data.length; render(); });
+      })();
+    })();
+  </script>
+</body></html>
