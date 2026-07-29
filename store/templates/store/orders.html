@@ -1,0 +1,49 @@
+{% extends 'store/base.html' %}
+{% block title %}My Orders — ManoharCart{% endblock %}
+{% block content %}
+<h1 class="mb-7 flex items-center gap-2.5 text-3xl font-semibold tracking-tight text-[#1a0e08]">
+  <iconify-icon icon="solar:box-bold" class="text-[#7a1f2b]"></iconify-icon> My orders
+</h1>
+{% if orders %}
+  {% for order in orders %}
+  <div class="mb-4 rounded-[1.75rem] border border-[#7a1f2b]/10 bg-[#fffaf2] p-6" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), 0 1rem 2.25rem rgba(68,47,10,.08);">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <div class="text-lg font-semibold tracking-tight text-[#1a0e08]">Order #{{ order.id }}</div>
+        <div class="mt-0.5 text-xs font-semibold text-[#3a1116]/55">{{ order.created_at|date:"d M Y, h:i A" }}</div>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="text-lg font-semibold tracking-tight text-[#1a0e08]">₹{{ order.total_amount }}</span>
+        <span class="rounded-full px-3.5 py-1.5 text-xs font-bold
+          {% if order.status == 'delivered' %}bg-[#10B981]/10 text-[#10B981]
+          {% elif order.status == 'cancelled' %}bg-[#EF4444]/10 text-[#B3261E]
+          {% elif order.status == 'shipped' %}bg-[#3B82F6]/10 text-[#3B82F6]
+          {% else %}bg-[#F59E0B]/10 text-[#B8780A]{% endif %}">{{ order.get_status_display }}</span>
+      </div>
+    </div>
+    <div class="mt-4 border-t border-[#7a1f2b]/10 pt-4">
+      {% for item in order.items.all %}
+      <div class="mb-2.5 flex items-center gap-3">
+        <img src="{{ item.product.get_image }}" class="h-12 w-12 rounded-[0.9rem] bg-[#fbeee1] object-cover">
+        <div class="flex-1">
+          <div class="text-sm font-semibold text-[#1a0e08]">{{ item.product.name }}</div>
+          <div class="text-xs text-[#3a1116]/55">x{{ item.quantity }} × ₹{{ item.price }}</div>
+        </div>
+        <strong class="text-sm text-[#1a0e08]">₹{{ item.subtotal }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="mt-3 flex items-center gap-1.5 text-xs font-semibold text-[#3a1116]/55">
+      <iconify-icon icon="solar:map-point-linear"></iconify-icon> {{ order.address }} · {{ order.payment_method }}
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <iconify-icon icon="solar:box-linear"></iconify-icon>
+    <h3>No orders yet</h3>
+    <p>Your orders will show up here.</p>
+    <a href="/products/" class="btn btn-primary" style="display:inline-flex;margin-top:1.25rem">Start shopping</a>
+  </div>
+{% endif %}
+{% endblock %}

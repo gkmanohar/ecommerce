@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}ManoharCart — Shop Everything{% endblock %}</title>
+{% load static %}
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #7A1F2B;
+  --primary-dark: #5C1420;
+  --primary-light: #A8394A;
+  --secondary: #3A0E15;
+  --accent: #D4A054;
+  --accent2: #C9784A;
+  --bg: #FDF6EC;
+  --bg-card: #FFFAF2;
+  --text: #2A0A0F;
+  --text-muted: #7A5A50;
+  --border: #ECD9C8;
+  --success: #10B981;
+  --warning: #B8780A;
+  --danger: #B3261E;
+  --shadow: 0 1rem 2.25rem rgba(68,47,10,.12);
+  --shadow-hover: 0 1.5rem 3rem rgba(74,20,32,.18);
+  --radius: 1.5rem;
+  --radius-sm: .75rem;
+}
+* { box-sizing: border-box; }
+body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; }
+
+/* ---- premium component styles, tuned to match home.html's language ---- */
+.section { margin-bottom: 3rem; }
+.section-header { display: flex; justify-content: space-between; align-items: end; margin-bottom: 1.25rem; }
+.section-title { font-weight: 700; letter-spacing: -.01em; font-size: 1.5rem; display: flex; align-items: center; gap: .5rem; color: var(--text); }
+.section-title .emoji { font-size: 1.2rem; }
+.see-all { color: var(--primary); font-weight: 600; font-size: .8rem; display: inline-flex; align-items: center; gap: .35rem; padding: .5rem 1rem; border-radius: 999px; background: rgba(122,31,43,.06); transition: all .2s; }
+.see-all:hover { background: var(--primary); color: #fff; }
+
+.btn { padding: .875rem 1.5rem; border-radius: 999px; font-weight: 600; cursor: pointer; border: none; font-size: .8rem; font-family: 'Plus Jakarta Sans', sans-serif; transition: all .2s; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+.btn-primary { background: var(--secondary); color: #fff; background-image: linear-gradient(180deg,#93283a,#4a1420); box-shadow: inset 0 .0625rem 0 rgba(255,255,255,.16), inset 0 -.125rem .375rem rgba(0,0,0,.28), 0 .75rem 1.5rem rgba(74,20,32,.18); }
+.btn-primary:hover { background: var(--primary); transform: translateY(-1px); }
+.btn-outline { background: rgba(255,255,255,.7); color: var(--text); border: 1px solid rgba(122,31,43,.12); backdrop-filter: blur(6px); }
+.btn-outline:hover { background: #fff; }
+
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.15rem; }
+
+.badge-new { background: var(--accent2); color: #fff; padding: .2rem .65rem; border-radius: 999px; font-size: .68rem; font-weight: 700; }
+.text-center { text-align: center; }
+.mt-2 { margin-top: .5rem; }
+.empty-state { text-align: center; padding: 4.5rem 1.5rem; color: var(--text-muted); border-radius: 2rem; border: 1px dashed rgba(122,31,43,.18); background: rgba(255,255,255,.5); }
+.empty-state i, .empty-state iconify-icon { font-size: 3.25rem; margin-bottom: 1.1rem; opacity: .35; color: var(--primary); display: inline-block; }
+.empty-state h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.01em; color: var(--text); margin-bottom: .4rem; }
+.empty-state p { font-size: .875rem; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #ddd; border-radius: 3px; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* toast, restyled to match premium palette */
+.toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; background: var(--secondary); background-image: linear-gradient(180deg,#93283a,#3a0e15); color: #fff; padding: 1rem 1.35rem; border-radius: 1.1rem; box-shadow: 0 1.25rem 3rem rgba(38,6,9,.34), inset 0 .0625rem 0 rgba(255,255,255,.16); display: flex; align-items: center; gap: .65rem; font-weight: 600; font-size: .85rem; transform: translateY(8rem); transition: transform .35s cubic-bezier(.16,1,.3,1); min-width: 280px; border: 1px solid rgba(255,255,255,.1); }
+.toast.show { transform: translateY(0); }
+.toast .toast-icon { color: var(--accent); font-size: 1.2rem; }
+
+{% block extra_css %}{% endblock %}
+</style>
+</head>
+<body class="min-h-screen overflow-x-hidden bg-[#3a0e15] text-[#2a0a0f] antialiased selection:bg-[#6d1b26] selection:text-[#fbf3e7]">
+
+  <!-- ambient background wash, matches home.html -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-0 opacity-70" style="background-image: radial-gradient(circle at 20% 18%, rgba(212,160,84,.22), transparent 24%), radial-gradient(circle at 82% 12%, rgba(234,190,175,.18), transparent 28%), radial-gradient(circle at 60% 78%, rgba(255,183,154,.14), transparent 26%), linear-gradient(135deg, #3a0e15 0%, #551620 52%, #200609 100%);"></div>
+
+  <!-- motion curtain intro -->
+  <div id="motionCurtain" aria-hidden="true" class="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-[#260609] text-[#fbf3e7]">
+    <div class="relative w-[min(88vw,46rem)] overflow-hidden rounded-[2rem] border border-white/10 bg-white/[.03] p-5 sm:p-7" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.12), 0 2rem 6rem rgba(0,0,0,.34);">
+      <div class="absolute inset-0 opacity-25" style="background-image: linear-gradient(135deg, rgba(255,255,255,.14) 0.0625rem, transparent 0.0625rem); background-size: 1.25rem 1.25rem;"></div>
+      <div class="relative flex items-center justify-between gap-4">
+        <p class="text-xs font-semibold uppercase tracking-[0.22rem] text-[#f0ded0]/75">Order loading</p>
+      </div>
+      <div class="relative mt-16 sm:mt-20">
+        <p class="text-xs font-semibold uppercase tracking-[0.28rem] text-[#f0ded0]/65">ManoharCart</p>
+        <h2 class="mt-3 text-4xl font-semibold leading-[.92] tracking-tight text-[#fdf6ec] sm:text-6xl lg:text-7xl">Your cart, on its way.</h2>
+      </div>
+      <div class="relative mt-10 h-1 overflow-hidden rounded-full bg-white/10">
+        <div id="motionProgress" class="h-full w-full origin-left scale-x-0 rounded-full bg-[#d4a054]"></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="relative z-10 mx-auto w-full max-w-[94rem] px-3 py-3 sm:px-5 sm:py-5 lg:px-8">
+    <section class="relative overflow-hidden rounded-[2rem] border border-white/15 bg-[#fdf6ec]" style="box-shadow: 0 1.5rem 5rem rgba(0,0,0,.34), inset 0 0.0625rem 0 rgba(255,255,255,.82);">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-[.16]" style="background-image: linear-gradient(135deg, rgba(122, 31, 43, 0.20) 0.0625rem, transparent 0.0625rem); background-size: 1.5rem 1.5rem;"></div>
+
+      <header class="relative z-10 border-b border-[#7a1f2b]/10">
+        <nav class="flex flex-wrap items-center gap-3 px-5 py-4 sm:px-8 lg:px-10">
+          <a href="/" class="inline-flex items-center gap-2 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-sm font-semibold text-[#2a0a0f] backdrop-blur" aria-label="ManoharCart home" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.92), 0 .75rem 1.75rem rgba(122,31,43,.08);">
+            <span class="grid h-7 w-7 place-items-center rounded-full bg-[#7a1f2b] text-[#f0ded0]" style="background-image: linear-gradient(180deg,#93283a,#4a1420); box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.28), inset 0 -0.125rem .25rem rgba(0,0,0,.22);">
+              <iconify-icon icon="solar:cart-3-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+            </span>
+            MANOHARCART
+          </a>
+
+          <form class="order-3 flex w-full items-center overflow-hidden rounded-full border border-[#7a1f2b]/10 bg-white/80 backdrop-blur sm:order-none sm:ml-2 sm:max-w-md sm:flex-1" action="/products/" method="get" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.92);">
+            <input type="text" name="q" placeholder="Search for products, brands and more..." value="{{ request.GET.q }}" class="w-full bg-transparent px-4 py-2 text-sm text-[#2a0a0f] outline-none placeholder:text-[#3a1116]/40">
+            <button type="submit" class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#7a1f2b] text-white mr-1">
+              <iconify-icon icon="solar:magnifer-linear" class="text-base"></iconify-icon>
+            </button>
+          </form>
+
+          <div class="ml-auto flex items-center gap-2">
+            {% if request.user.is_authenticated %}
+              {% if request.user.is_superuser %}
+              <a href="/product-admin/" class="hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-white transition" style="background-image:linear-gradient(135deg,#6C3FC7,#9B59B6);" title="Product admin">
+                <iconify-icon icon="solar:widget-linear" class="text-base"></iconify-icon> Admin
+              </a>
+              {% endif %}
+              <a href="/wishlist/" class="inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Wishlist">
+                <iconify-icon icon="solar:heart-linear" class="text-base"></iconify-icon>
+              </a>
+              <a href="/orders/" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Orders">
+                <iconify-icon icon="solar:box-linear" class="text-base"></iconify-icon>
+              </a>
+              <a href="/profile/" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="{{ request.user.username }}">
+                <iconify-icon icon="solar:user-linear" class="text-base"></iconify-icon> {{ request.user.username|truncatechars:10 }}
+              </a>
+              <a href="/cart/" class="relative inline-flex items-center gap-2 rounded-full bg-[#4a1420] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#6d1b26]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.16), inset 0 -0.125rem .375rem rgba(0,0,0,.28), 0 .75rem 1.5rem rgba(74,20,32,.18);">
+                <iconify-icon icon="solar:cart-3-linear" class="text-base"></iconify-icon>
+                Cart
+                <span class="cart-badge absolute -top-1.5 -right-1.5 grid h-4 w-4 place-items-center rounded-full bg-[#d4a054] text-[10px] font-bold text-[#2a0a0f] {% if not cart_count %}hidden{% endif %}">{{ cart_count }}</span>
+              </a>
+              <a href="/logout/" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Logout">
+                <iconify-icon icon="solar:logout-2-linear" class="text-base"></iconify-icon>
+              </a>
+
+              <!-- mobile-only account menu: everything hidden above on small screens lives here -->
+              <details class="mc-menu relative sm:hidden">
+                <summary class="grid h-9 w-9 list-none place-items-center rounded-full border border-[#7a1f2b]/10 bg-white/70 text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Account menu">
+                  <iconify-icon icon="solar:hamburger-menu-linear" class="text-base"></iconify-icon>
+                </summary>
+                <div class="absolute right-0 top-[calc(100%+.5rem)] z-30 w-56 overflow-hidden rounded-2xl border border-[#7a1f2b]/10 bg-white p-1.5" style="box-shadow: 0 1.25rem 3rem rgba(58,17,22,.22);">
+                  <a href="/profile/" class="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#1a0e08] transition hover:bg-[#fdf6ec]"><iconify-icon icon="solar:user-linear" class="text-base text-[#7a1f2b]"></iconify-icon> {{ request.user.username|truncatechars:16 }}</a>
+                  <a href="/orders/" class="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#1a0e08] transition hover:bg-[#fdf6ec]"><iconify-icon icon="solar:box-linear" class="text-base text-[#7a1f2b]"></iconify-icon> Orders</a>
+                  <a href="/wishlist/" class="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#1a0e08] transition hover:bg-[#fdf6ec]"><iconify-icon icon="solar:heart-linear" class="text-base text-[#7a1f2b]"></iconify-icon> Wishlist</a>
+                  {% if request.user.is_superuser %}
+                  <a href="/product-admin/" class="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#1a0e08] transition hover:bg-[#fdf6ec]"><iconify-icon icon="solar:widget-linear" class="text-base" style="color:#6C3FC7"></iconify-icon> Product admin</a>
+                  {% endif %}
+                  <div class="my-1 border-t border-[#7a1f2b]/10"></div>
+                  <a href="/logout/" class="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#B3261E] transition hover:bg-[#B3261E]/5"><iconify-icon icon="solar:logout-2-linear" class="text-base"></iconify-icon> Logout</a>
+                </div>
+              </details>
+            {% else %}
+              <a href="/login/" class="inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white">Login</a>
+              <a href="/cart/" class="relative inline-flex items-center gap-1.5 rounded-full border border-[#7a1f2b]/10 bg-white/70 px-3 py-2 text-xs font-semibold text-[#2a0a0f] backdrop-blur transition hover:bg-white" title="Cart">
+                <iconify-icon icon="solar:cart-3-linear" class="text-base"></iconify-icon>
+                <span class="cart-badge absolute -top-1.5 -right-1.5 grid h-4 w-4 place-items-center rounded-full bg-[#d4a054] text-[10px] font-bold text-[#2a0a0f] {% if not cart_count %}hidden{% endif %}">{{ cart_count }}</span>
+              </a>
+              <a href="/register/" class="inline-flex items-center gap-2 rounded-full bg-[#4a1420] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#6d1b26]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.16), inset 0 -0.125rem .375rem rgba(0,0,0,.28), 0 .75rem 1.5rem rgba(74,20,32,.18);">
+                Register
+                <iconify-icon icon="solar:arrow-right-up-linear" class="text-base"></iconify-icon>
+              </a>
+            {% endif %}
+          </div>
+        </nav>
+
+        <!-- category chips -->
+        <div class="scrollbar-none flex gap-2 overflow-x-auto px-5 pb-3 sm:px-8 lg:px-10">
+          <a href="/products/" class="whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition {% if not request.GET.category %}bg-[#7a1f2b] text-white{% else %}bg-white/60 text-[#3a1116]/70 hover:bg-white{% endif %}">🏠 All</a>
+          {% for cat in categories %}
+          <a href="/products/?category={{ cat.slug }}" class="whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition {% if request.GET.category == cat.slug %}bg-[#7a1f2b] text-white{% else %}bg-white/60 text-[#3a1116]/70 hover:bg-white{% endif %}">
+            {{ cat.icon }} {{ cat.name }}
+          </a>
+          {% endfor %}
+        </div>
+
+        {% if messages %}
+        <div class="relative z-10 px-5 pb-4 sm:px-8 lg:px-10">
+          {% for message in messages %}
+          <div class="mb-3 rounded-2xl border px-4 py-3 text-xs font-semibold {% if message.tags == 'error' %}border-red-200 bg-red-50 text-red-700{% else %}border-[#7a1f2b]/15 bg-white/70 text-[#2a0a0f]{% endif %}">
+            {{ message }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </header>
+
+      <div class="relative z-10 mx-auto max-w-[1400px] px-5 py-8 sm:px-8 lg:px-10" style="min-height:60vh;">
+        {% block content %}{% endblock %}
+      </div>
+
+      <footer class="relative z-10 border-t border-[#7a1f2b]/10 bg-[#3a0e15] px-5 py-12 text-[#f0ded0]/70 sm:px-8 lg:px-10">
+        <div class="mx-auto max-w-[1400px]">
+          <div class="mb-3 flex items-center gap-2 text-lg font-extrabold text-white">
+            <iconify-icon icon="solar:cart-3-linear" class="text-[#d4a054]"></iconify-icon> ManoharCart
+          </div>
+          <div class="grid grid-cols-2 gap-8 border-t border-white/10 py-10 sm:grid-cols-4">
+            <div>
+              <h4 class="mb-3 text-sm font-bold text-white">About Us</h4>
+              <ul class="space-y-2 text-sm">
+                <li><a class="transition hover:text-white" href="#">Our Story</a></li>
+                <li><a class="transition hover:text-white" href="#">Careers</a></li>
+                <li><a class="transition hover:text-white" href="#">Press</a></li>
+                <li><a class="transition hover:text-white" href="#">Blog</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="mb-3 text-sm font-bold text-white">Customer Service</h4>
+              <ul class="space-y-2 text-sm">
+                <li><a class="transition hover:text-white" href="#">Help Center</a></li>
+                <li><a class="transition hover:text-white" href="#">Track Order</a></li>
+                <li><a class="transition hover:text-white" href="#">Returns</a></li>
+                <li><a class="transition hover:text-white" href="#">Contact Us</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="mb-3 text-sm font-bold text-white">Shop By</h4>
+              <ul class="space-y-2 text-sm">
+                <li><a class="transition hover:text-white" href="/products/?sort=popular">Best Sellers</a></li>
+                <li><a class="transition hover:text-white" href="/products/?sort=newest">New Arrivals</a></li>
+                <li><a class="transition hover:text-white" href="/products/">Deals</a></li>
+                <li><a class="transition hover:text-white" href="/products/?sort=price_asc">Budget Picks</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="mb-3 text-sm font-bold text-white">Connect</h4>
+              <ul class="space-y-2 text-sm">
+                <li><a class="transition hover:text-white" href="#">Instagram</a></li>
+                <li><a class="transition hover:text-white" href="#">Twitter</a></li>
+                <li><a class="transition hover:text-white" href="#">Facebook</a></li>
+                <li><a class="transition hover:text-white" href="#">YouTube</a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="border-t border-white/10 pt-6 text-center text-xs">
+            © 2025 ManoharCart. All rights reserved. Built with Django.
+          </div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">
+    <span class="toast-icon"><iconify-icon icon="solar:check-circle-linear"></iconify-icon></span>
+    <span id="toast-msg">Item added to cart!</span>
+  </div>
+
+<script>
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function addToCart(productId, btn) {
+  fetch('/cart/add/' + productId + '/', {
+    method: 'GET',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      showToast(data.message);
+      const badges = document.querySelectorAll('.cart-badge');
+      badges.forEach(b => { b.textContent = data.cart_count; b.classList.remove('hidden'); });
+    }
+  });
+}
+
+function toggleWishlist(productId, btn) {
+  if (!{{ request.user.is_authenticated|yesno:"true,false" }}) {
+    window.location.href = '/login/';
+    return;
+  }
+  fetch('/wishlist/toggle/' + productId + '/', {
+    method: 'GET',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.in_wishlist) {
+      btn.style.color = '#EF4444';
+      showToast('Added to wishlist!');
+    } else {
+      btn.style.color = '';
+      showToast('Removed from wishlist');
+    }
+  });
+}
+</script>
+<script>
+(function () {
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var curtain = document.getElementById('motionCurtain');
+  var bar = document.getElementById('motionProgress');
+  if (!curtain) return;
+  if (reduceMotion || typeof gsap === 'undefined') { curtain.style.display = 'none'; return; }
+  gsap.to(bar, { scaleX: 1, duration: 1.1, ease: 'power2.out' });
+  gsap.to(curtain, { yPercent: -100, duration: 0.9, delay: 1.0, ease: 'power3.inOut', onComplete: function () { curtain.style.display = 'none'; } });
+
+  gsap.from('header nav > *', { y: -12, opacity: 0, duration: 0.6, stagger: 0.06, delay: 0.9, ease: 'power2.out' });
+})();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

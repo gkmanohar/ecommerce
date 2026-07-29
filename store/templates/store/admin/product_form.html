@@ -1,0 +1,240 @@
+{% extends 'store/base.html' %}
+{% block title %}{% if product %}Edit{% else %}Create{% endif %} Product — ManoharCart{% endblock %}
+
+{% block extra_css %}
+<style>
+.pf-input { width:100%; padding:.8rem 1.1rem; border:1px solid rgba(122,31,43,.12); border-radius:1.25rem; font-family:'Plus Jakarta Sans',sans-serif; font-size:.875rem; outline:none; transition:border .2s, box-shadow .2s; background:#fff; }
+.pf-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(122,31,43,.08); }
+.pf-card { border-radius: 1.75rem; border: 1px solid rgba(122,31,43,.1); background: #fff; padding: 1.75rem; box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), 0 1rem 2.25rem rgba(68,47,10,.08); }
+.pf-card h2 { display:flex; align-items:center; gap:.5rem; border-bottom: 1px solid rgba(122,31,43,.1); padding-bottom: .9rem; margin-bottom: 1.25rem; font-weight:600; letter-spacing:-.01em; font-size: .95rem; color:#1a0e08; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<div class="mb-5 flex items-center gap-2 text-xs font-semibold text-[#3a1116]/55">
+  <a href="{% url 'admin_products' %}" class="flex items-center gap-1.5 font-semibold text-[#7A1F2B]"><iconify-icon icon="solar:widget-linear"></iconify-icon> Product admin</a>
+  <iconify-icon icon="solar:alt-arrow-right-linear" class="text-[10px]"></iconify-icon>
+  <span class="text-[#1a0e08]/70">{% if product %}Edit: {{ product.name|truncatechars:30 }}{% else %}Create new product{% endif %}</span>
+</div>
+
+<!-- Page heading -->
+<h1 class="mb-7 flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-[#1a0e08]">
+  {% if product %}
+    <span class="grid h-9 w-9 place-items-center rounded-full text-lg" style="background:rgba(108,63,199,.1); color:#6C3FC7;"><iconify-icon icon="solar:pen-2-linear"></iconify-icon></span> Edit product
+  {% else %}
+    <span class="grid h-9 w-9 place-items-center rounded-full text-lg bg-[#10B981]/10 text-[#059669]"><iconify-icon icon="solar:add-circle-linear"></iconify-icon></span> Create product
+  {% endif %}
+</h1>
+
+<form method="post" id="productForm">
+{% csrf_token %}
+<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
+
+  <!-- Left: main form fields -->
+  <div>
+
+    <!-- Basic Info -->
+    <div class="mb-5 pf-card">
+      <h2><iconify-icon icon="solar:info-circle-linear" style="color:#6C3FC7"></iconify-icon> Basic information</h2>
+
+      <div class="mb-4">
+        <label class="mb-1.5 block text-xs font-semibold text-[#1a0e08]/75">Product name <span class="text-[#B3261E]">*</span></label>
+        <input type="text" name="name" required placeholder="e.g. Sony WH-1000XM5 Headphones"
+               value="{{ product.name|default:'' }}" class="pf-input">
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="mb-4">
+          <label class="mb-1.5 block text-xs font-semibold text-[#1a0e08]/75">Category <span class="text-[#B3261E]">*</span></label>
+          <select name="category" required class="pf-input">
+            <option value="">— Select category —</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}"
+                {% if product and product.category_id == cat.id %}selected{% endif %}>
+                {{ cat.icon }} {{ cat.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="mb-1.5 block text-xs font-semibold text-[#1a0e08]/75">Brand</label>
+          <input type="text" name="brand" placeholder="e.g. Sony, Nike, Apple"
+                 value="{{ product.brand|default:'' }}" class="pf-input">
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-xs font-semibold text-[#1a0e08]/75">Description <span class="text-[#B3261E]">*</span></label>
+        <textarea name="description" required placeholder="Describe this product…" class="pf-input" style="resize:vertical;min-height:90px;border-radius:1.1rem;">{{ product.description|default:'' }}</textarea>
+      </div>
+    </div>
+
+    <!-- Pricing & Stock -->
+    <div class="mb-5 pf-card">
+      <h2><iconify-icon icon="solar:tag-price-linear" style="color:#10B981"></iconify-icon> Pricing & stock</h2>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="mb-4">
+          <label class="mb-1.5 block text-xs font-semibold text-[#1a0e08]/75">Selling price (₹) <span class="text-[#B3261E]">*</span></label>
+          <input type="number" name="price" required min="0" step="0.01"
+                 placeholder="e.g. 1999.00" value="{{ product.price|default:'' }}" class="pf-input">
+        </div>
+        <div class="mb-4">
+          <label class="mb-1.5 block text-xs font-semibold text-[#1a0e08]/75">Original / MRP (₹)</label>
+          <input type="number" name="original_price" min="0" step="0.01"
+                 placeholder="e.g. 2999.00 (for strikethrough)"
+                 value="{{ product.original_price|default:'' }}" class="pf-input">
+          <div class="mt-1.5 text-xs text-[#3a1116]/50">Leave blank if no discount</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label class="mb-1.5 block text-xs font-semibold text-[#1a0e08]/75">Stock quantity <span class="text-[#B3261E]">*</span></label>
+          <input type="number" name="stock" required min="0"
+                 placeholder="e.g. 100" value="{{ product.stock|default:'100' }}" class="pf-input">
+        </div>
+        <div>
+          <label class="mb-1.5 block text-xs font-semibold text-[#1a0e08]/75">Delivery time</label>
+          <input type="text" name="delivery_time"
+                 placeholder="e.g. 2-3 days" value="{{ product.delivery_time|default:'2-3 days' }}" class="pf-input">
+        </div>
+      </div>
+    </div>
+
+    <!-- Ratings -->
+    <div class="mb-5 pf-card">
+      <h2><iconify-icon icon="solar:star-linear" style="color:#F59E0B"></iconify-icon> Ratings & reviews</h2>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label class="mb-1.5 block text-xs font-semibold text-[#1a0e08]/75">Rating (0–5)</label>
+          <input type="number" name="rating" min="0" max="5" step="0.1"
+                 id="ratingInput" placeholder="e.g. 4.3" value="{{ product.rating|default:'4.0' }}" class="pf-input">
+          <div class="mt-1.5 flex items-center gap-1.5">
+            <span class="text-[#D4A054]" id="ratingStars">★★★★☆</span>
+            <span id="ratingVal" class="text-xs text-[#3a1116]/55">4.0</span>
+          </div>
+        </div>
+        <div>
+          <label class="mb-1.5 block text-xs font-semibold text-[#1a0e08]/75">Review count</label>
+          <input type="number" name="review_count" min="0"
+                 placeholder="e.g. 248" value="{{ product.review_count|default:'0' }}" class="pf-input">
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /left -->
+
+  <!-- Right: image + settings -->
+  <div>
+
+    <!-- Image -->
+    <div class="mb-5 pf-card">
+      <h2><iconify-icon icon="solar:gallery-linear" style="color:#3B82F6"></iconify-icon> Product image</h2>
+
+      <div class="mb-4 rounded-[1.25rem] border border-[#7a1f2b]/10 bg-[#fffaf2] p-4 text-center">
+        {% if product and product.image_url %}
+          <img class="h-[200px] w-full rounded-[1rem] border border-[#7a1f2b]/10 bg-white object-contain" id="imgPreview" src="{{ product.image_url }}" alt="preview">
+        {% else %}
+          <div class="flex h-[200px] w-full flex-col items-center justify-center rounded-[1rem] border border-[#7a1f2b]/10 bg-white text-sm text-[#3a1116]/50" id="imgPlaceholder">
+            <iconify-icon icon="solar:gallery-linear" class="mb-2 text-4xl opacity-30"></iconify-icon>
+            <span>Image preview</span>
+          </div>
+          <img class="h-[200px] w-full rounded-[1rem] border border-[#7a1f2b]/10 bg-white object-contain" id="imgPreview" src="" alt="preview" style="display:none">
+        {% endif %}
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-xs font-semibold text-[#1a0e08]/75">Image URL</label>
+        <input type="url" name="image_url" id="imageUrlInput"
+               placeholder="https://example.com/image.jpg"
+               value="{{ product.image_url|default:'' }}" class="pf-input">
+        <div class="mt-1.5 text-xs text-[#3a1116]/50">Paste any direct image URL — it will preview above</div>
+      </div>
+    </div>
+
+    <!-- Visibility -->
+    <div class="mb-5 pf-card">
+      <h2><iconify-icon icon="solar:power-linear" style="color:#10B981"></iconify-icon> Visibility</h2>
+
+      <label class="mb-2.5 flex cursor-pointer items-center gap-2.5 rounded-[1.1rem] border border-[#7a1f2b]/10 px-3.5 py-3 transition hover:border-[#7a1f2b]/30">
+        <input type="checkbox" name="is_active" id="isActive" class="h-4 w-4 cursor-pointer accent-[#7A1F2B]"
+               {% if product == None or product.is_active %}checked{% endif %}>
+        <div>
+          <span class="text-sm font-medium text-[#1a0e08]">✅ Active / visible</span>
+          <span class="block text-xs text-[#3a1116]/55">Product appears in listings and search</span>
+        </div>
+      </label>
+
+      <label class="flex cursor-pointer items-center gap-2.5 rounded-[1.1rem] border border-[#7a1f2b]/10 px-3.5 py-3 transition hover:border-[#7a1f2b]/30">
+        <input type="checkbox" name="is_featured" id="isFeatured" class="h-4 w-4 cursor-pointer accent-[#7A1F2B]"
+               {% if product and product.is_featured %}checked{% endif %}>
+        <div>
+          <span class="text-sm font-medium text-[#1a0e08]">⭐ Featured on homepage</span>
+          <span class="block text-xs text-[#3a1116]/55">Shown in the featured section on the home page</span>
+        </div>
+      </label>
+    </div>
+
+    <!-- Submit -->
+    <div class="pf-card">
+      <div class="flex justify-end gap-3">
+        <a href="{% url 'admin_products' %}" class="inline-flex items-center gap-2 rounded-full bg-[#f3ede5] px-6 py-3 text-sm font-semibold text-[#1a0e08] transition hover:bg-[#ece2d5]">
+          <iconify-icon icon="solar:close-circle-linear"></iconify-icon> Cancel
+        </a>
+        <button type="submit" class="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5" style="background-image:linear-gradient(135deg,#6C3FC7,#9B59B6); box-shadow: 0 .75rem 1.5rem rgba(108,63,199,.24);">
+          <iconify-icon icon="solar:{% if product %}diskette{% else %}add-circle{% endif %}-linear"></iconify-icon>
+          {% if product %}Save changes{% else %}Create product{% endif %}
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /right -->
+</div><!-- /grid -->
+</form>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Live image preview
+const imgInput = document.getElementById('imageUrlInput');
+const imgPreview = document.getElementById('imgPreview');
+const imgPlaceholder = document.getElementById('imgPlaceholder');
+
+function updatePreview() {
+  const url = imgInput.value.trim();
+  if (url) {
+    imgPreview.src = url;
+    imgPreview.style.display = 'block';
+    if (imgPlaceholder) imgPlaceholder.style.display = 'none';
+  } else {
+    imgPreview.style.display = 'none';
+    if (imgPlaceholder) imgPlaceholder.style.display = 'flex';
+  }
+}
+imgInput.addEventListener('input', updatePreview);
+imgPreview.addEventListener('error', function() {
+  this.style.display = 'none';
+  if (imgPlaceholder) imgPlaceholder.style.display = 'flex';
+});
+
+// Live star rating preview
+const ratingInput = document.getElementById('ratingInput');
+const ratingStars = document.getElementById('ratingStars');
+const ratingVal   = document.getElementById('ratingVal');
+
+function updateStars() {
+  const val = parseFloat(ratingInput.value) || 0;
+  ratingVal.textContent = val.toFixed(1);
+  const full  = Math.floor(val);
+  const half  = val - full >= 0.4 ? 1 : 0;
+  const empty = 5 - full - half;
+  ratingStars.textContent = '★'.repeat(full) + (half ? '½' : '') + '☆'.repeat(empty);
+}
+ratingInput.addEventListener('input', updateStars);
+updateStars();
+</script>
+{% endblock %}

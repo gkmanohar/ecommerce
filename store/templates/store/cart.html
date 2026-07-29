@@ -1,0 +1,94 @@
+{% extends 'store/base.html' %}
+{% block title %}Your Cart — ManoharCart{% endblock %}
+{% block content %}
+<h1 class="mb-7 flex items-center gap-2.5 text-3xl font-semibold tracking-tight text-[#1a0e08]">
+  <iconify-icon icon="solar:cart-3-bold" class="text-[#7a1f2b]"></iconify-icon> Your cart
+</h1>
+
+{% if cart.items.all %}
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px]">
+  <div class="rounded-[1.75rem] border border-[#7a1f2b]/10 bg-[#fffaf2] p-7" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), 0 1rem 2.25rem rgba(68,47,10,.08);">
+    <h2 class="text-lg font-semibold tracking-tight text-[#1a0e08]">Cart items</h2>
+    <p class="mb-5 text-xs font-semibold text-[#3a1116]/55">{{ cart.item_count }} item{{ cart.item_count|pluralize }}</p>
+    {% for item in cart.items.all %}
+    <div class="flex items-start gap-4 border-b border-[#7a1f2b]/10 py-5 last:border-b-0" id="cart-item-{{ item.id }}">
+      <img class="h-[90px] w-[90px] shrink-0 rounded-[1.1rem] bg-[#fbeee1] object-cover" src="{{ item.product.get_image }}" alt="{{ item.product.name }}">
+      <div class="flex-1">
+        <div class="text-[10px] font-bold uppercase tracking-[0.12rem] text-[#8a4a1e]/60">{{ item.product.brand }}</div>
+        <a href="/product/{{ item.product.slug }}/"><div class="mb-1 font-semibold text-[#1a0e08] transition hover:text-[#7a1f2b]">{{ item.product.name }}</div></a>
+        <div class="text-lg font-semibold tracking-tight text-[#1a0e08]">₹{{ item.product.price }}</div>
+        <div class="mt-2.5 flex flex-wrap items-center gap-3">
+          <div class="flex items-center overflow-hidden rounded-full border border-[#7a1f2b]/10 bg-white">
+            <button class="px-3 py-1.5 text-base transition hover:bg-[#fdf6ec]" onclick="updateQty({{ item.id }}, -1)">−</button>
+            <span class="min-w-[2.25rem] px-1 py-1.5 text-center text-sm font-bold" id="qty-{{ item.id }}">{{ item.quantity }}</span>
+            <button class="px-3 py-1.5 text-base transition hover:bg-[#fdf6ec]" onclick="updateQty({{ item.id }}, 1)">+</button>
+          </div>
+          <button class="inline-flex items-center gap-1 text-xs font-semibold text-[#B3261E] transition hover:opacity-70" onclick="removeItem({{ item.id }})">
+            <iconify-icon icon="solar:trash-bin-trash-linear"></iconify-icon> Remove
+          </button>
+          <span class="ml-auto text-sm font-bold text-[#1a0e08]" id="sub-{{ item.id }}">₹{{ item.subtotal }}</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="sticky top-[92px] h-fit rounded-[1.75rem] border border-[#7a1f2b]/10 bg-[#fffaf2] p-7" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), 0 1rem 2.25rem rgba(68,47,10,.08);">
+    <h3 class="mb-5 text-lg font-semibold tracking-tight text-[#1a0e08]">Order summary</h3>
+    <div class="mb-3 flex justify-between text-sm text-[#1a0e08]/75"><span>Subtotal</span><span id="cart-total">₹{{ cart.total }}</span></div>
+    <div class="mb-3 flex justify-between text-sm text-[#1a0e08]/75"><span>Delivery</span><span class="font-semibold text-[#10B981]">FREE</span></div>
+    <div class="mb-3 flex justify-between text-sm text-[#1a0e08]/75"><span>Discount</span><span class="text-[#B3261E]">— ₹0</span></div>
+    <div class="mt-2 flex justify-between border-t border-[#7a1f2b]/10 pt-3 text-base font-bold text-[#1a0e08]"><span>Total</span><span id="cart-total-2">₹{{ cart.total }}</span></div>
+    <a href="/checkout/">
+      <button class="mt-5 w-full rounded-full bg-[#4a1420] py-3.5 text-sm font-semibold text-white transition hover:bg-[#6d1b26]" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.16), inset 0 -0.125rem .375rem rgba(0,0,0,.28), 0 .75rem 1.5rem rgba(74,20,32,.18);">
+        Proceed to checkout
+        <iconify-icon icon="solar:arrow-right-linear" class="ml-1 align-[-2px]"></iconify-icon>
+      </button>
+    </a>
+    <a href="/products/" class="mt-3 block text-center text-xs font-semibold text-[#3a1116]/55 transition hover:text-[#1a0e08]">← Continue shopping</a>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <iconify-icon icon="solar:cart-3-linear"></iconify-icon>
+  <h3>Your cart is empty</h3>
+  <p>Looks like you haven't added anything yet.</p>
+  <a href="/products/" class="btn btn-primary" style="display:inline-flex;margin-top:1.25rem">
+    <iconify-icon icon="solar:arrow-left-linear"></iconify-icon> Start shopping
+  </a>
+</div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>
+function updateQty(itemId, delta) {
+  const el = document.getElementById('qty-' + itemId);
+  let qty = parseInt(el.textContent) + delta;
+  if (qty < 1) qty = 1;
+  const form = new FormData();
+  form.append('quantity', qty);
+  form.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+  fetch('/cart/update/' + itemId + '/', {
+    method: 'POST', body: form,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  }).then(r => r.json()).then(data => {
+    el.textContent = qty;
+    document.getElementById('sub-' + itemId).textContent = '₹' + data.subtotal;
+    document.getElementById('cart-total').textContent = '₹' + data.cart_total;
+    document.getElementById('cart-total-2').textContent = '₹' + data.cart_total;
+    document.querySelectorAll('.cart-badge').forEach(b => b.textContent = data.cart_count);
+  });
+}
+function removeItem(itemId) {
+  fetch('/cart/remove/' + itemId + '/', {
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  }).then(r => r.json()).then(data => {
+    document.getElementById('cart-item-' + itemId).remove();
+    document.getElementById('cart-total').textContent = '₹' + data.cart_total;
+    document.getElementById('cart-total-2').textContent = '₹' + data.cart_total;
+    document.querySelectorAll('.cart-badge').forEach(b => b.textContent = data.cart_count);
+    showToast('Item removed from cart');
+  });
+}
+</script>
+{% endblock %}

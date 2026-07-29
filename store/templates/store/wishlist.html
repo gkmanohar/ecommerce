@@ -1,0 +1,21 @@
+{% extends 'store/base.html' %}
+{% block title %}My Wishlist — ManoharCart{% endblock %}
+{% block content %}
+<h1 class="mb-7 flex items-center gap-2.5 text-3xl font-semibold tracking-tight text-[#1a0e08]">
+  <iconify-icon icon="solar:heart-bold" class="text-[#7a1f2b]"></iconify-icon> My wishlist
+</h1>
+{% if items %}
+<div class="products-grid">
+  {% for item in items %}
+  {% with product=item.product %}{% include 'store/partials/product_card.html' %}{% endwith %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <iconify-icon icon="solar:heart-linear"></iconify-icon>
+  <h3>Your wishlist is empty</h3>
+  <p>Save products you love for later.</p>
+  <a href="/products/" class="btn btn-primary" style="display:inline-flex;margin-top:1.25rem">Explore products</a>
+</div>
+{% endif %}
+{% endblock %}

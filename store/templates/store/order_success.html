@@ -1,0 +1,45 @@
+{% extends 'store/base.html' %}
+{% block title %}Order Placed! — ManoharCart{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-[600px] py-10 text-center">
+  <span class="mb-5 inline-grid h-20 w-20 place-items-center rounded-full text-4xl text-[#10B981]" style="background: rgba(16,185,129,.1); box-shadow: 0 1rem 2.5rem rgba(16,185,129,.18);">
+    <iconify-icon icon="solar:check-circle-bold"></iconify-icon>
+  </span>
+  <h1 class="mb-3 text-4xl font-semibold tracking-tight text-[#1a0e08]">Order placed!</h1>
+  <p class="mb-8 text-base text-[#3a1116]/60">Thanks for shopping with ManoharCart! Your order is confirmed and will be delivered soon.</p>
+  <div class="mb-7 rounded-[1.75rem] border border-[#7a1f2b]/10 bg-[#fffaf2] p-7 text-left" style="box-shadow: inset 0 0.0625rem 0 rgba(255,255,255,.9), 0 1rem 2.25rem rgba(68,47,10,.08);">
+    <div class="mb-3 flex justify-between">
+      <span class="text-[#3a1116]/55">Order ID</span>
+      <strong class="text-[#1a0e08]">#{{ order.id }}</strong>
+    </div>
+    <div class="mb-3 flex justify-between">
+      <span class="text-[#3a1116]/55">Status</span>
+      <span class="rounded-full bg-[#10B981]/10 px-3 py-1 text-xs font-bold text-[#10B981]">{{ order.get_status_display }}</span>
+    </div>
+    <div class="mb-3 flex justify-between">
+      <span class="text-[#3a1116]/55">Total</span>
+      <strong class="text-lg text-[#1a0e08]">₹{{ order.total_amount }}</strong>
+    </div>
+    <div class="mb-3 flex justify-between">
+      <span class="text-[#3a1116]/55">Payment</span>
+      <span class="text-right">
+        {{ order.payment_method }}
+        {% if order.payment_method == 'PayPal' and order.is_paid %}
+          <span class="ml-1.5 rounded-full bg-[#10B981]/10 px-2 py-0.5 text-xs font-bold text-[#10B981]">✅ Paid</span>
+        {% endif %}
+        {% if order.paypal_order_id %}
+          <span class="mt-0.5 block text-xs text-[#3a1116]/50">Ref: {{ order.paypal_order_id }}</span>
+        {% endif %}
+      </span>
+    </div>
+    <div class="mt-1 border-t border-[#7a1f2b]/10 pt-3">
+      <span class="text-[#3a1116]/55">Deliver to:</span>
+      <p class="mt-1 font-medium text-[#1a0e08]">{{ order.address }}</p>
+    </div>
+  </div>
+  <div class="flex flex-wrap justify-center gap-3">
+    <a href="/orders/" class="btn btn-primary"><iconify-icon icon="solar:box-linear"></iconify-icon> Track orders</a>
+    <a href="/" class="btn btn-outline"><iconify-icon icon="solar:home-linear"></iconify-icon> Continue shopping</a>
+  </div>
+</div>
+{% endblock %}
